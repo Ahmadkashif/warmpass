@@ -1,14 +1,14 @@
 # Customer brief: P18 After-hours Medical Phone Agent (Warmpass)
 
-From `learning/research_notes/project-customer-briefs.md`, written 22 Dec 2026 around the user's pick. Page: https://claude.ai/artifact/QxpTtjo35z6ZncwyL9KsLu
+Written 22 Dec 2026. The customer problem was picked from a research vault of real-world problems; this brief aims the build at it.
 
 **Scope:** Domain changed, decided 22 Dec
 
 **Customer:** Answering services and the practices they serve, at the hand-off from operator to triage nurse
 
-**Their pain:** "The operator warm-transfers to the nurse, and the nurse starts again from scratch."
+**The problem, as the customer would put it** (a paraphrase from research notes, not a quote from a real person): "The operator warm-transfers to the nurse, and the nurse starts again from scratch."
 
-**Evidence:** Line backed by a URL. Vault entry `niches/answering-services/rn-telephone-triage/fix.md` in `~/Desktop/code/problem-discovery-index/problem-index/`.
+**Evidence:** Line backed by a URL. Research vault entry `niches/answering-services/rn-telephone-triage/fix.md`.
 
 ## What changes in the build
 
@@ -29,7 +29,7 @@ Questions the nurse has to ask again across 30 scripted calls (my target is zero
 
 > Every question asked twice costs nurse minutes, so I designed the hand-off to start the nurse at the triage question.
 
-## Before saying it in public
+## Limits and guardrails
 
 - Synthetic callers and fake data only.
 - The agent gathers and hands off; it never triages.

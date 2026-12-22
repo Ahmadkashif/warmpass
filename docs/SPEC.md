@@ -1,6 +1,6 @@
 <!-- P18 spec, copied verbatim from learning/reports/Voice AI project based learning roadmap.md on 22 Dec 2026. docs/BRIEF.md overrides it where they differ. -->
 
-> **Domain note.** docs/SPEC.md says dental clinic. On 22 Dec the user switched this build to an after-hours medical answering line with a warm transfer to a nurse, renamed After-hours Medical Phone Agent. docs/BRIEF.md wins.
+> **Domain note.** docs/SPEC.md says dental clinic. On 22 Dec the owner switched this build to an after-hours medical answering line with a warm transfer to a nurse, renamed After-hours Medical Phone Agent. docs/BRIEF.md wins.
 
 ### P18 · Dental Clinic Phone Agent over PSTN: tools, latency masking, warm transfer and voicemail detection
 
