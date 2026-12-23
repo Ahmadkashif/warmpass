@@ -84,3 +84,22 @@ def test_nobody_answers():
 def test_the_server_refuses_any_other_address():
     with pytest.raises(ValueError):
         LocalServer(build_app(None, Desk()), host="0.0.0.0")
+
+
+def test_an_emergency_brief_starts_with_the_danger_and_does_not_contradict_it():
+    empty = {k: {"value": None, "status": MISSING} for k in FULL} | {"red_flags": ["chest pain"]}
+    said = " ".join(brief(empty | {"symptom": {"value": "The husband has chest pain", "status": MISSING}}))
+    assert said.startswith("Emergency words: chest pain.") and "The husband has chest pain, not confirmed" in said
+    assert "Not asked: trouble breathing, heavy bleeding" in said
+
+
+def test_a_slow_brief_is_not_a_missing_nurse(monkeypatch):
+    from p18_phoneagent import handoff
+
+    class Slow(Beep):
+        async def speak(self, text: str) -> bytes:
+            await asyncio.sleep(0.25)
+            return await super().speak(text)
+    monkeypatch.setattr(handoff, "RING_LIMIT_S", 0.5)
+    monkeypatch.setitem(globals(), "Beep", Slow)
+    assert asyncio.run(_transfer(True))[0] == "connected"

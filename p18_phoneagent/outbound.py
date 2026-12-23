@@ -13,6 +13,7 @@ import time
 
 import numpy as np
 
+from p16_agent import CALLER_VOICES
 from p16_agent.voice import last_sound
 from p18_phoneagent import AGENT_RATE_HZ
 from p18_phoneagent.amd import AnswerDetector, Knobs
@@ -23,7 +24,6 @@ from p18_phoneagent.voices import clip
 
 TO_PERSON = "Hello, this is an automated call from your medical practice. You asked for a call back. Press 1 and I will connect you."
 TO_MACHINE = "Hello, this is your medical practice returning a call. Please call us back when you can. Thank you."
-VOICES = ("am_puck", "af_nicole", "bm_lewis", "af_sky", "bf_isabella")
 BEEP_LEVEL = 0.25
 RING_S = 0.5
 BEFORE_BEEP_S = 0.5
@@ -32,7 +32,7 @@ CALL_LIMIT_S = 40.0
 
 def greeting(answer: dict) -> tuple[bytes, float]:
     """The sound of whoever picks up, and when it is really over in seconds: after the beep for a machine."""
-    voice, parts = VOICES[int(answer["id"][2:]) % len(VOICES)], [np.zeros(int(0.3 * AGENT_RATE_HZ))]
+    voice, parts = CALLER_VOICES[int(answer["id"][2:]) % len(CALLER_VOICES)], [np.zeros(int(0.3 * AGENT_RATE_HZ))]
     for bit in re.split(r"(<[\d.]+>)", answer["says"]):
         if bit.startswith("<"):
             parts.append(np.zeros(int(float(bit[1:-1]) * AGENT_RATE_HZ)))

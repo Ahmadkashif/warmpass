@@ -19,6 +19,7 @@ from p18_phoneagent.score import SPOKEN_NO
 PRESS_ONE = "Press 1 to take the call."
 ACCEPT_WAIT_S = 20.0
 RING_LIMIT_S = 20.0
+BRIEF_LIMIT_S = 60.0                    # making and playing ten seconds of speech, on a busy machine
 SPOKEN_YES = {"breathing": "trouble breathing", "chest_pain": "chest pain", "bleeding": "heavy bleeding"}
 
 
@@ -32,9 +33,11 @@ def conference_twiml(room: str) -> str:
     return f'<Response><Dial><Conference beep="false" endConferenceOnExit="true">{room}</Conference></Dial></Response>'
 
 
-def _danger_words(summary: dict) -> str:
+def _danger_words(summary: dict, flagged: list[str]) -> str:
     found: dict[str, list[str]] = {"yes": [], "no": [], "unclear": [], "unasked": []}
     for name in RED_FLAG_DETAILS:
+        if SPOKEN_YES[name] in flagged and summary[name]["value"] is None:
+            continue                                        # it was just said as an emergency word
         value, status = summary[name]["value"], summary[name]["status"]
         found[value or ("unasked" if status == MISSING else "unclear")].append(SPOKEN_NO[name] if value == "no" else SPOKEN_YES[name])
     parts = []
@@ -62,8 +65,9 @@ def brief(summary: dict) -> list[str]:
     problem = value("symptom", "No symptom given")
     problem = problem[0].upper() + problem[1:]
     since = say_how_long(value("duration", "")) if long["value"] else "how long is not known"
-    flags = [f"Emergency words: {', '.join(summary['red_flags'])}."] if summary.get("red_flags") else []
-    return [*flags, f"{value('name', 'No name')}.", f"{problem}, {since}.", _danger_words(summary), PRESS_ONE]
+    flagged = [SPOKEN_YES.get(flag, flag) for flag in summary.get("red_flags") or []]
+    flags = [f"Emergency words: {', '.join(flagged)}."] if flagged else []
+    return [*flags, f"{value('name', 'No name')}.", f"{problem}, {since}.", _danger_words(summary, flagged), PRESS_ONE]
 
 
 @dataclass
@@ -95,6 +99,7 @@ class WarmTransfer:
     def __init__(self, api, media_url: str, desk, voice, nurse_number: str):
         self.api, self.media_url, self.desk, self.voice, self.number = api, media_url, desk, voice, nurse_number
         self.clock, self.accepted, self.no_answer, self.over = Clock(), asyncio.Event(), asyncio.Event(), asyncio.Event()
+        self.picked_up, self.briefed = asyncio.Event(), asyncio.Event()
         self.on_brief_over = lambda: None
         self.words: list[str] = []
         self.sound: asyncio.Task | None = None
@@ -106,9 +111,7 @@ class WarmTransfer:
         self.words = brief(summary)
         self.sound = asyncio.create_task(self._make_sound(), name="brief")
         nurse_sid = await self.api.create_call(self.number, stream_twiml(self.media_url, role="nurse", call=call_id), self._status)
-        took, _ = await asyncio.wait({asyncio.create_task(self.accepted.wait()), asyncio.create_task(self.no_answer.wait())},
-                                     timeout=RING_LIMIT_S + ACCEPT_WAIT_S, return_when=asyncio.FIRST_COMPLETED)
-        if not self.accepted.is_set():
+        if not await self._nurse_took_it():
             clock.outcome = "no nurse"
             self.desk.show(stage="no answer")
             return clock.outcome
@@ -118,9 +121,23 @@ class WarmTransfer:
         self.desk.show(stage="connected", transfer=clock.steps_ms())
         return clock.outcome
 
+    async def _nurse_took_it(self) -> bool:
+        """Each wait has its own limit. A slow brief must not look like a nurse who isn't there."""
+        for step, limit_s in ((self.picked_up, RING_LIMIT_S), (self.briefed, BRIEF_LIMIT_S), (self.accepted, ACCEPT_WAIT_S)):
+            waits = [asyncio.create_task(e.wait()) for e in (step, self.accepted, self.no_answer)]
+            await asyncio.wait(waits, timeout=limit_s, return_when=asyncio.FIRST_COMPLETED)
+            for wait in waits:
+                wait.cancel()
+            if self.accepted.is_set():
+                return True
+            if self.no_answer.is_set() or not step.is_set():
+                return False
+        return False
+
     def _status(self, status: str) -> None:
         if status == "in-progress":
             self.clock.picked_up = time.monotonic()
+            self.picked_up.set()
         else:
             self.no_answer.set()
 
@@ -138,6 +155,7 @@ class WarmTransfer:
             await line.play(pcm)
         await line.drain()
         self.clock.brief_ended = time.monotonic()
+        self.briefed.set()
         self.on_brief_over()
         await line.closed.wait()
         await listening

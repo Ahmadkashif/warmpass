@@ -1,5 +1,6 @@
 """The command line. Every knob is a flag.
 
+    ./vl -m p18_phoneagent demo                 one call, the brief, the transfer, and the recording
     ./vl -m p18_phoneagent call --id d01        one scripted call, printed as it happens
     ./vl -m p18_phoneagent sweep --split dev    many calls, one after the other, saved as JSON lines
     ./vl -m p18_phoneagent score --rows calls_test.jsonl      the headline, transfer and speed tables
@@ -26,7 +27,7 @@ from p18_phoneagent.session import INJECTIONS, Call, Config, Models
 def _config(args) -> Config:
     return Config(stop_ms=args.stop_ms, pause_ms=args.pause_ms, tries=args.tries, readback=not args.no_readback, patient_list=not args.no_patient_list,
                   keypad=not args.no_keypad, filter_on=not args.no_filter, hold_ms=args.hold_ms, hints=not args.no_hints, nurse_answers_s=args.nurse_answers_s,
-                  slow_tool_s=args.slow_tool_s, mark_every=args.mark_every, threads=args.threads, inject=args.inject)
+                  slow_tool_s=args.slow_tool_s, model_words=args.model_words, mark_every=args.mark_every, threads=args.threads, inject=args.inject)
 
 
 def _printer():
@@ -140,7 +141,7 @@ def _other(args) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="p18_phoneagent", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("call", "sweep", "score", "redflag", "barge", "outbound", "retry", "marks", "search", "cost", "live-twilio"))
+    parser.add_argument("what", choices=("demo", "call", "sweep", "score", "redflag", "barge", "outbound", "retry", "marks", "search", "cost", "live-twilio"))
     parser.add_argument("--id", default="", help="call ids, joined by commas")
     parser.add_argument("--split", default="", choices=("", "dev", "test", "redflag"))
     parser.add_argument("--save", default="", help="file name in outputs/ for the rows")
@@ -155,10 +156,14 @@ def main() -> None:
         parser.add_argument("--" + name.replace("_", "-"), type=int, default=getattr(base, name))
     for name in ("nurse_answers_s", "slow_tool_s"):
         parser.add_argument("--" + name.replace("_", "-"), type=float, default=getattr(base, name))
-    for name in ("no-readback", "no-patient-list", "no-keypad", "no-filter", "no-hints"):
+    for name in ("no-readback", "no-patient-list", "no-keypad", "no-filter", "no-hints", "model-words", "no-play"):
         parser.add_argument("--" + name, action="store_true")
     parser.add_argument("--inject", default="", choices=("", *INJECTIONS))
     args = parser.parse_args()
+    if args.what == "demo":
+        from p18_phoneagent import demo
+        demo.run(_config(args), _printer(), args.id or demo.DEMO_CALL, not args.no_play)
+        return
     if args.what not in ("call", "sweep"):
         raise SystemExit(_other(args))
     calls = _pick(args) if args.id or args.what == "sweep" else _pick(args)[:1]

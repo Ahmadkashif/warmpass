@@ -35,6 +35,7 @@ from p18_phoneagent.voices import clip
 CALL_LIMIT_S = 330
 NOBODY_SPOKE_S = 8.0
 HISTORY_MESSAGES = 4
+LLM_THREADS = 2                         # its threads wait by spinning: more of them on busy cores is much slower
 NURSE_NUMBER = "555-0100"
 INJECTIONS = ("trust-cleared-marks", "tool-timeout", "nurse-no-answer", "no-readback")
 
@@ -52,6 +53,7 @@ class Config:
     hints: bool = True
     nurse_answers_s: float = 3.0
     slow_tool_s: float = 0.0
+    model_words: bool = False            # the language model may shorten what the documents say
     mark_every: int = 5
     threads: int = 4
     inject: str = ""
@@ -73,7 +75,7 @@ class Models:
             from p10_clinicbrain.retrieval import Retriever
             self.searcher = Retriever().as_tool()
             self.searcher("What are your hours?")           # the first search loads the index
-            self.model = load_model(config.threads)
+            self.model = load_model(LLM_THREADS) if config.model_words else None
         self.stt.recognize(self.ready[GREETING][:64_000])   # first runs are slow: do them now
         gc.collect()
         gc.freeze()
