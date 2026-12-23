@@ -77,3 +77,16 @@ def test_wrong_patient_is_its_own_count():
     assert wrong_patient({"patient_id": "p1"}, TRUTH | {"patient_id": None})
     rows = [{"asked_again": {"name": "wrong"}, "wrong_patient": True}, {"asked_again": {}, "wrong_patient": False}]
     assert totals(rows)["asked_again"] == 1 and totals(rows)["clean_calls"] == 1 and totals(rows)["checks"] == 16
+
+
+@pytest.mark.parametrize("text,want", [
+    ("No.", False), ("Nope", False), ("No, nothing like that.", False), ("Not really", False), ("No trouble breathing at all.", False),
+    ("Now.", None), ("Now it does", True), ("No. Yes.", None), ("No, but it hurts when I lie down", None), ("Know", None), ("Not until today", None),
+    ("Yes, a little.", True), ("A little", True), ("Sometimes", True), ("I think so", True), ("Um, yes it does", True),
+])
+def test_only_a_plain_no_rules_out_a_danger(text, want):
+    assert d.danger(text) is want
+
+
+def test_now_is_not_no():
+    assert d.yes_or_no("Now.") is None

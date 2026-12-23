@@ -1,0 +1,42 @@
+  missed, name, said only: said 'Owen Tricket.', heard 'Owen Trickett.'
+  missed, name, said only: said 'Priya Halvorsen.', heard 'Priya Havarsson.'
+  missed, name, said only: said 'Theo Vance.', heard 'The event.'
+  missed, last name, letters: said 'Theo Vance. V, A, N, C, E.', heard 'The event, V-A-N-C-E.'
+  missed, last name, said or letters: said 'Theo Vance. V, A, N, C, E.', heard 'The event, V-A-N-C-E.'
+  missed, name, said only: said 'Nadia Crowell.', heard 'Nodja Crowell.'
+  missed, last name, letters: said 'Nadia Crowell. C, R, O, W, E, L, L.', heard 'Nodja Crowell, CROWEL.'
+  missed, callback number: said 'five five five, zero one four two.', heard '555-055-0142.'
+  missed, callback number: said 'five five five, zero one three five.', heard '555-0135-55-0135.'
+  missed, callback number: said 'five five five, zero one eight eight.', heard '555-550-1888.'
+  missed, callback number: said 'five five five, zero one zero nine.', heard '555-050-10109.'
+  missed, name, said only: said 'Dana Marlow.', heard 'Dana Marlowe.'
+  missed, name, said only: said 'Owen Tricket.', heard 'Owen Trickett.'
+  missed, name, said only: said 'Priya Halvorsen.', heard 'Priya Haberson'
+  missed, name, said only: said 'Marcus Fenn.', heard 'Marcus Van.'
+  missed, name, said only: said 'Ruth Applegarth.', heard 'Ruth Applegars.'
+  missed, name, said only: said 'Theo Vance.', heard 'The Field Vans.'
+  missed, birth date: said 'Zero two, fourteen, seventy six.', heard '0-2-1476.'
+  missed, name, said only: said 'Dana Marlow.', heard 'Dina Marlow.'
+  missed, last name, letters: said 'Dana Marlow. M, A, R, L, O, W.', heard 'Dina Marlow, M-T-R-L-O-W.'
+  missed, name, said only: said 'Owen Tricket.', heard 'Owen Trekett.'
+  missed, name, said only: said 'Priya Halvorsen.', heard 'Priya Haversen.'
+  missed, name, said only: said 'Marcus Fenn.', heard 'Marcus Fen'
+  missed, name, said only: said 'Theo Vance.', heard 'The events.'
+  missed, last name, letters: said 'Theo Vance. V, A, N, C, E.', heard 'The OVANCE-V-N-C-E.'
+  missed, last name, said or letters: said 'Theo Vance. V, A, N, C, E.', heard 'The OVANCE-V-N-C-E.'
+  missed, birth date: said 'Zero two, fourteen, seventy six.', heard '0-24-76.'
+  missed, callback number: said 'five five five, zero one four two.', heard '555-550-142.'
+  missed, callback number: said 'five five five, zero one one seven.', heard '555-050-117.'
+  missed, callback number: said 'five five five, zero one six three.', heard '555-550-163.'
+  missed, callback number: said 'five five five, zero one three five.', heard '555-050-135.'
+  missed, callback number: said 'five five five, zero one eight eight.', heard '555-550-188.'
+  missed, callback number: said 'five five five, zero one seven one.', heard '555-050-171.'
+
+exactly right, on phone audio       P16 hint    own hint
+name, said only                      9 of 24     9 of 24
+last name, letters                  15 of 24    20 of 24
+last name, said or letters          20 of 24    22 of 24
+last name, a word per letter        24 of 24    24 of 24
+first name, a word per letter       23 of 24    24 of 24
+birth date                          21 of 24    22 of 24
+callback number                     11 of 24    14 of 24

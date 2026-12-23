@@ -182,8 +182,8 @@ class Intake:
         if self.s.flags or text.startswith("keys "):
             return []
         if self.s.asking in RED_FLAG_DETAILS and not self.s.unheard:
-            answer = d.yes_or_no(text)
-            if answer is False and not re.search(r"\b(but|although|except)\b", text, re.I):
+            answer = d.danger(text)
+            if answer is False:
                 return []
             if answer:
                 self.s.details[self.s.asking] = Detail("yes", CONFIRMED, 1, "said")
@@ -289,7 +289,7 @@ class Intake:
 
     def _danger_answer(self, text: str) -> Move:
         name = self.s.asking
-        if d.yes_or_no(text) is False:
+        if d.danger(text) is False:
             self.s.details[name] = Detail("no", CONFIRMED, 1, "said")
             return self._go_on()
         return self._failed(name, name)

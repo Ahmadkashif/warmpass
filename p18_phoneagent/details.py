@@ -33,12 +33,25 @@ class Detail:
 # ---- yes, no, don't know -----------------------------------------------------------------------
 
 YES = re.compile(r"^(yes|yeah|yep|yup|correct|right|sure|that.?s (it|right|correct)|it is|mm-?hmm|mhm|uh-?huh|okay|ok|exactly|perfect)\b", re.I)
-NO = re.compile(r"^(no|nope|nah|not |wrong|that.?s (not|wrong)|it.?s not|none|nothing|incorrect)", re.I)
+NO = re.compile(r"^(no|nope|nah|not|wrong|that.?s (not|wrong)|it.?s not|none|nothing|incorrect)\b", re.I)
+PLAIN_NO = re.compile(r"^(no|nope|nah|none|nothing|not (really|at all|that i))\b", re.I)
+SOFT_YES = re.compile(r"\b(yes|yeah|yep|a (little|bit)|some(times)?|i think so|it does|kind of|sort of)\b", re.I)
+TAKES_BACK = re.compile(r"\b(now|but|although|except|until|when|only)\b", re.I)
 
 
 def yes_or_no(text: str) -> bool | None:
     text = re.sub(r"^(um+|uh+|well|oh|so|hmm)[,. ]+", "", text.strip(), flags=re.I)
     return False if NO.search(text) else True if YES.search(text) else None
+
+
+# [S10] "No" is taken only when nothing in the sentence takes it back. None means: ask again.
+def danger(text: str) -> bool | None:
+    """The answer to a danger question. "Now." may be a misheard "No.", and is not taken as one."""
+    text = re.sub(r"^(um+|uh+|well|oh|so|hmm)[,. ]+", "", text.strip(), flags=re.I)
+    soft_yes = SOFT_YES.search(text)
+    if PLAIN_NO.search(text):
+        return None if soft_yes or TAKES_BACK.search(text) else False
+    return True if soft_yes or YES.search(text) else None
 
 
 def does_not_know(text: str) -> bool:
