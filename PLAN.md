@@ -1,6 +1,6 @@
 # Warmpass build plan (P18 After-hours Medical Phone Agent)
 
-Written 23 Dec 2026, before any code. Status: waiting for approval.
+Written 23 Dec 2026, before any code. Status: approved on 23 Dec, with four additions, listed at the end.
 
 Figures marked **measured** come from a probe on 23 Dec or from an earlier build's saved output. Figures marked **estimate** are to be replaced by real runs. All speed figures are for 8 logical CPUs that share physical cores with other work.
 
@@ -312,3 +312,10 @@ One attempt per detail would leave many questions to ask again. Most number erro
 8. **M7 Outbound:** person or machine, beep, message.
 9. **M8 Test:** freeze the settings, commit, run once. Windows 4 to 7.
 10. **M9 Faults, cost, `live-twilio`, demo, deck, README, PR.**
+
+## Added at approval
+
+1. A detail the caller truly doesn't know, such as a parent without a date of birth, is right when it is recorded as "caller doesn't know".
+2. The six emergency calls are scored apart: 911 sentence first, page sent once, time to page, and what was known at hand-off.
+3. The patient list gets near-collision cases, and "wrong patient matched" is its own count beside the headline, target 0. Results are given for listed patients, unlisted patients and both.
+4. Three of the 30 test callers say yes to a wrong read-back. The three are picked by seed in the script file.
