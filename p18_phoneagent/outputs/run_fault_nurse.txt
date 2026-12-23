@@ -1,0 +1,29 @@
+  32.9 s  caller  Hi, I have a red itchy rash on my left arm.
+          agent   How long has this been going on?
+  37.9 s  caller  For about three days.
+          agent   Is there any trouble breathing?
+  42.1 s  caller  No.
+          agent   Is there any chest pain?
+  46.3 s  caller  No.
+          agent   Is there any bleeding that won't stop?
+  62.4 s  caller  No. Nothing like that.
+          agent   I have: a red itchy rash on the left arm, for 3 days. Is that right?
+  68.0 s  caller  Yes, that's right.
+          agent   What is the patient's date of birth?
+  81.5 s  caller  March 4, 1961.
+          agent   I have: March 4, 1961. Is that right?
+  88.8 s  caller  Yes, that's right.
+          agent   What is the patient's first and last name? Please spell the last name.
+ 109.2 s  caller  Dana Marlow, M-A-R-L-O-W.
+          agent   Let me check the name. Dana, D, A, N, A. Marlow, M, A, R, L, O, W. Is that right?
+ 115.2 s  caller  Yes, that's right.
+          agent   Is the number you're calling from the best one to call back?
+ 122.0 s  caller  Yeah.
+          agent   Thank you. I'm connecting you to the nurse now. Please stay on the line.
+ 130.0 s  nurse   no nurse. Brief: Dana Marlow. A red itchy rash on the left arm, for 3 days. No trouble breathing, no chest pain, no heavy bleeding. Press 1 to take the call.
+ 137.0 s  caller  (the nurse did not pick up)
+          agent   The nurse can't pick up right now. The next callback is at 9:40 PM. Does that work?
+ 150.7 s  caller  Yes, please.
+          agent   You're booked for 9:40 PM. The nurse has all your details. If it gets worse, call 911. Goodbye.
+d01  no nurse   asked again 0   wrong patient 0  transfer -  call 141 s  load 19.1
+peak memory 1.05 GB. 8 logical CPUs that share physical cores with other work

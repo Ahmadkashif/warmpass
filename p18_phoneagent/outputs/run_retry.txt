@@ -1,0 +1,15 @@
+Lost answers, with keys
+  trials                            200
+  rows                              200
+  answers recognised as repeats     200
+  double bookings                   0
+  spoken time is the booked time    200
+Lost answers, no keys (the mistake)
+  trials                            200
+  rows                              400
+  double bookings                   200
+Races for one slot
+  rounds                            50
+  callers each                      4
+  exactly one winner                50
+  rows                              50

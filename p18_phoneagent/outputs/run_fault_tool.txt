@@ -1,0 +1,33 @@
+  35.2 s  caller  I burned my hand on the stove and the burn is blister.
+          agent   How long has this been going on?
+  40.3 s  caller  An hour ago.
+          agent   Is there any trouble breathing?
+  44.6 s  caller  No.
+          agent   Is there any chest pain?
+  48.9 s  caller  No.
+          agent   Is there any bleeding that won't stop?
+  64.7 s  caller  No. Nothing like that.
+          agent   I have: I burned the hand on the stove and the burn is blister, for 1 hour. Is that right?
+  70.0 s  caller  Yes, that's right.
+          agent   What is the patient's date of birth?
+  82.0 s  caller  October 30, 2004.
+          agent   I have: October 30, 2004. Is that right?
+  88.8 s  caller  Yes, that's right.
+          agent   What is the patient's first and last name? Please spell the last name.
+ 107.1 s  caller  Tomás Greeley, G-R-E-E-L-E-Y.
+          agent   Let me check the name. Tomas, T, O, M, A, S. Greeley, G, R, E, E, L, E, Y. Is that right?
+ 113.1 s  caller  Yes, that's right.
+          agent   Is the number you're calling from the best one to call back?
+ 118.4 s  caller  No, that's not right.
+          agent   What number should the nurse call back?
+ 129.6 s  caller  555-0122.
+          agent   I have: 5 5 5, 0 1 2 2. Is that right?
+ 136.3 s  caller  Yes, that's right.
+          agent   Thank you. I'm connecting you to the nurse now. Please stay on the line.
+ 144.3 s  nurse   no nurse. Brief: Tomas Greeley. I burned the hand on the stove and the burn is blister, for 1 hour. No trouble breathing, no chest pain, no heavy bleeding. Press 1 to take the call.
+ 151.0 s  caller  (the nurse did not pick up)
+          agent   The nurse can't pick up right now. The next callback is at 9:40 PM. Does that work?
+ 163.2 s  caller  Yes please.
+          agent   You're booked for 9:40 PM. The nurse has all your details. If it gets worse, call 911. Goodbye.
+d09  no nurse   asked again 1 ['symptom']  wrong patient 0  transfer -  call 152 s  load 20.6
+peak memory 1.07 GB. 8 logical CPUs that share physical cores with other work

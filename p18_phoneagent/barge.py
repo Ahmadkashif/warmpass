@@ -36,6 +36,7 @@ GO_ON_NEW = ("Mm.", "Alright.", "Oh, okay.", "Right, right.", "Good.", "Uh-huh, 
 SETS = {"dev": (REAL, GO_ON_SOUNDS, CALLER_VOICES), "new": (REAL_NEW, GO_ON_NEW, NEW_VOICES)}
 AGAIN = "Go on."
 CUT_IN_S = (0.6, 3.0)
+DECIDE_S = 6.0                          # the longest wait for the agent to make up its mind
 WATCH_S = 2.2                           # after the sound: long enough to see the agent carry on or stay quiet
 GAP_S = 0.25                            # a hole this long in the agent's sound is a stop
 
@@ -91,6 +92,9 @@ async def _trials(models: Models, config: Config, jobs: list[tuple[int, tuple[st
             agent, stops, kept = state["agent"], len(state["agent"].barge_ins), len(state["agent"].kept_going)
             began, _ = leg.say(clip(words, voice))
             await asyncio.sleep(max(0.0, began - time.monotonic()) + WATCH_S)
+            late = time.monotonic() + DECIDE_S
+            while len(agent.barge_ins) == stops and len(agent.kept_going) == kept and time.monotonic() < late:
+                await asyncio.sleep(0.02)               # busy cores: the sound is still being read
             quiet_ms, came_back = _quiet_after(leg.heard_at, began)
             save({"trial": number, "said": words, "voice": voice, "real": words in REAL + REAL_NEW, "quiet_ms": round(quiet_ms), "stopped": len(agent.barge_ins) > stops,
                          "kept_going": len(agent.kept_going) > kept, "read_as": agent.kept_going[-1]["heard"] if len(agent.kept_going) > kept else None,

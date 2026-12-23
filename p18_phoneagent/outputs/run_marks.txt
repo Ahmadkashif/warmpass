@@ -1,0 +1,5 @@
+Three seconds of sound sent, stopped after 1 second
+
+                                   really played  agent believes
+marks after clear are ignored            1000 ms          900 ms
+marks after clear are trusted             980 ms         2900 ms

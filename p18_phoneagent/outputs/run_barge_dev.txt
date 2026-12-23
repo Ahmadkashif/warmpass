@@ -1,0 +1,7 @@
+with the filter
+  real interruptions: 18 of 18 stopped it. Quiet after p50 99 ms, p95 194 ms
+  "mm-hmm" and the like: 3 of 18 stopped it. Pause before it carried on p50 1199 ms
+    stopped by Uh-huh. (af_bella)
+    stopped by Uh-huh. (am_puck)
+    stopped by Uh-huh. (am_michael)
+8 logical CPUs that share physical cores with other work
