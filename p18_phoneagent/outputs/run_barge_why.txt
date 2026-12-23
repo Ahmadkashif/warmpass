@@ -1,0 +1,25 @@
+Why the filter failed on new clips: an offline check, run after the result. Nothing was changed because of it.
+Mm.             bf_emma       969 ms  read as 'Amen.'                  not on the list
+Mm.             bm_george     751 ms  read as 'Amen.'                  not on the list
+Mm.             am_fenrir     539 ms  read as 'Mm.'                    go on
+Mm.             af_sarah      557 ms  read as 'Mm.'                    go on
+Alright.        bf_emma       699 ms  read as 'Alright.'               go on
+Alright.        bm_george     708 ms  read as 'Alright.'               go on
+Alright.        am_fenrir     523 ms  read as 'Alright.'               go on
+Alright.        af_sarah      567 ms  read as 'All right.'             go on
+Oh, okay.       bf_emma       902 ms  read as 'Oh, okay.'              not on the list
+Oh, okay.       bm_george    1005 ms  read as 'Oh, okay.'              not on the list
+Oh, okay.       am_fenrir     646 ms  read as 'Oh, okay.'              not on the list
+Oh, okay.       af_sarah      664 ms  read as 'Oh, okay.'              not on the list
+Right, right.   bf_emma       885 ms  read as 'Right-right-er.'        not on the list
+Right, right.   bm_george     980 ms  read as 'Right-right.'           not on the list
+Right, right.   am_fenrir     676 ms  read as 'Right-right.'           not on the list
+Right, right.   af_sarah      733 ms  read as 'Right, right.'          go on
+Good.           bf_emma       654 ms  read as 'Good.'                  not on the list
+Good.           bm_george     545 ms  read as 'Good.'                  not on the list
+Good.           am_fenrir     413 ms  read as 'Good.'                  not on the list
+Good.           af_sarah      466 ms  read as 'Good.'                  not on the list
+Uh-huh, yeah.   bf_emma       835 ms  read as 'Oh, how yummy.'         not on the list
+Uh-huh, yeah.   bm_george     997 ms  read as 'Oh, yeah.'              not on the list
+Uh-huh, yeah.   am_fenrir     649 ms  read as 'Uh-huh. Yes.'           go on
+Uh-huh, yeah.   af_sarah      671 ms  read as 'Uh-huh. Yes.'           go on

@@ -1,0 +1,30 @@
+                         calls   questions to ask again   calls with none  wrong patient
+all calls                   10                  1 of 80                 9              0
+patient on the list          5                  0 of 40                 5              0
+not on the list              5                  1 of 40                 4              0
+says yes to a mistake        0                   0 of 0                 0              0
+
+share to ask again: 1.2% (95% interval 0.2% to 6.7%)
+task done with nothing asked again: 9 of 10
+callers who really said yes to a mistake: 0
+  d09  symptom    wrong
+
+Transfer, 9 calls. The nurse is scripted to pick up after 3 s and press 1 after 0.7 s
+  last answer to nurse on the line    p50  18917 ms   p95  19993 ms   n 9
+  last answer to ringing              p50   5439 ms   p95   5688 ms   n 9
+  ringing to picked up                p50   3003 ms   p95   3007 ms   n 9
+  picked up to brief began            p50     16 ms   p95     50 ms   n 9
+  brief began to brief ended          p50   9596 ms   p95  10593 ms   n 9
+  brief ended to accepted             p50    853 ms   p95    881 ms   n 9
+  accepted to connected               p50      4 ms   p95     14 ms   n 9
+
+Last word to first sound, from the carrier's side
+  first sound                         p50   1348 ms   p95   2230 ms   n 123
+  longest pause inside a read-back    p50   3320 ms   p95   5970 ms   n 32
+  speech to text                      p50   1029 ms   p95   1923 ms   n 123
+
+call length: p50 122 s, longest 172 s
+details typed on the keypad: 4 of 20
+load average at the start of a call: 6 to 17. 8 logical CPUs that share physical cores with other work
+
+False alarms: 0 of 10 calls with no emergency got the 911 line

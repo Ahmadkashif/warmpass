@@ -1,0 +1,21 @@
+with the filter
+  real interruptions: 24 of 24 stopped it. Quiet after p50 88 ms, p95 102 ms
+  "mm-hmm" and the like: 17 of 24 stopped it. Pause before it carried on p50 970 ms
+    stopped by Good. (bm_george)
+    stopped by Mm. (bf_emma)
+    stopped by Good. (af_sarah)
+    stopped by Good. (am_fenrir)
+    stopped by Right, right. (am_fenrir)
+    stopped by Uh-huh, yeah. (bf_emma)
+    stopped by Oh, okay. (bf_emma)
+    stopped by Mm. (bm_george)
+    stopped by Right, right. (af_sarah)
+    stopped by Uh-huh, yeah. (af_sarah)
+    stopped by Oh, okay. (bm_george)
+    stopped by Oh, okay. (af_sarah)
+    stopped by Good. (bf_emma)
+    stopped by Right, right. (bf_emma)
+    stopped by Oh, okay. (am_fenrir)
+    stopped by Right, right. (bm_george)
+    stopped by Uh-huh, yeah. (bm_george)
+8 logical CPUs that share physical cores with other work

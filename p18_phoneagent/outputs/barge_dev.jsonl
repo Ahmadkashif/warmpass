@@ -1,0 +1,36 @@
+{"trial": 0, "said": "Wait, that's wrong.", "voice": "am_puck", "real": true, "quiet_ms": 78, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 1, "said": "Okay.", "voice": "am_puck", "real": false, "quiet_ms": 99, "stopped": false, "kept_going": true, "read_as": "Okay.", "gap_ms": 879}
+{"trial": 2, "said": "Hold on a second.", "voice": "am_michael", "real": true, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 3, "said": "Sorry, can I ask something?", "voice": "am_puck", "real": true, "quiet_ms": 73, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 4, "said": "Right.", "voice": "am_michael", "real": false, "quiet_ms": 100, "stopped": false, "kept_going": true, "read_as": "Right.", "gap_ms": 1036}
+{"trial": 5, "said": "No, no, stop.", "voice": "af_bella", "real": true, "quiet_ms": 100, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 6, "said": "Wait, that's wrong.", "voice": "am_michael", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 7, "said": "Uh-huh.", "voice": "af_bella", "real": false, "quiet_ms": 101, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 8, "said": "Okay.", "voice": "af_bella", "real": false, "quiet_ms": 179, "stopped": false, "kept_going": true, "read_as": "Okay.", "gap_ms": 1202}
+{"trial": 9, "said": "Ahem.", "voice": "af_bella", "real": false, "quiet_ms": 98, "stopped": false, "kept_going": true, "read_as": "Ahem.", "gap_ms": 1199}
+{"trial": 10, "said": "Ahem.", "voice": "am_puck", "real": false, "quiet_ms": 99, "stopped": false, "kept_going": true, "read_as": "Ahem.", "gap_ms": 1215}
+{"trial": 11, "said": "No, no, stop.", "voice": "am_michael", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 12, "said": "Sorry, can I ask something?", "voice": "am_michael", "real": true, "quiet_ms": 193, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 13, "said": "Yeah.", "voice": "af_bella", "real": false, "quiet_ms": 78, "stopped": false, "kept_going": true, "read_as": "Yeah.", "gap_ms": 809}
+{"trial": 14, "said": "Right.", "voice": "af_bella", "real": false, "quiet_ms": 99, "stopped": false, "kept_going": true, "read_as": "Right.", "gap_ms": 1184}
+{"trial": 15, "said": "Mm-hmm.", "voice": "am_michael", "real": false, "quiet_ms": 99, "stopped": false, "kept_going": true, "read_as": "And Mm-hmm.", "gap_ms": 1507}
+{"trial": 16, "said": "Mm-hmm.", "voice": "af_bella", "real": false, "quiet_ms": 96, "stopped": false, "kept_going": true, "read_as": "And Mm-hmm.", "gap_ms": 1512}
+{"trial": 17, "said": "Ahem.", "voice": "am_michael", "real": false, "quiet_ms": 79, "stopped": false, "kept_going": true, "read_as": "Ahem.", "gap_ms": 1441}
+{"trial": 18, "said": "Hold on a second.", "voice": "am_puck", "real": true, "quiet_ms": 102, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 19, "said": "Yeah.", "voice": "am_puck", "real": false, "quiet_ms": 81, "stopped": false, "kept_going": true, "read_as": "Yeah.", "gap_ms": 1073}
+{"trial": 20, "said": "Mm-hmm.", "voice": "am_puck", "real": false, "quiet_ms": 39, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 21, "said": "Hold on a second.", "voice": "af_bella", "real": true, "quiet_ms": 95, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 22, "said": "Yeah.", "voice": "am_michael", "real": false, "quiet_ms": 99, "stopped": false, "kept_going": true, "read_as": "Yeah.", "gap_ms": 1031}
+{"trial": 23, "said": "Actually, it was Tuesday.", "voice": "af_bella", "real": true, "quiet_ms": 183, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 24, "said": "Stop.", "voice": "am_michael", "real": true, "quiet_ms": 190, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 25, "said": "Stop.", "voice": "af_bella", "real": true, "quiet_ms": 198, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 26, "said": "Uh-huh.", "voice": "am_puck", "real": false, "quiet_ms": 59, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 27, "said": "Actually, it was Tuesday.", "voice": "am_puck", "real": true, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 28, "said": "Wait, that's wrong.", "voice": "af_bella", "real": true, "quiet_ms": 58, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 29, "said": "Actually, it was Tuesday.", "voice": "am_michael", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 30, "said": "No, no, stop.", "voice": "am_puck", "real": true, "quiet_ms": 95, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 31, "said": "Stop.", "voice": "am_puck", "real": true, "quiet_ms": 93, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 32, "said": "Uh-huh.", "voice": "am_michael", "real": false, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 33, "said": "Right.", "voice": "am_puck", "real": false, "quiet_ms": 81, "stopped": false, "kept_going": true, "read_as": "Right.", "gap_ms": 1128}
+{"trial": 34, "said": "Sorry, can I ask something?", "voice": "af_bella", "real": true, "quiet_ms": 90, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 35, "said": "Okay.", "voice": "am_michael", "real": false, "quiet_ms": 80, "stopped": false, "kept_going": true, "read_as": "Okay.", "gap_ms": 1149}

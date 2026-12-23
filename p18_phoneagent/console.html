@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nurse screen</title>
+<style>
+:root{--ink:#14232b;--soft:#5b6d76;--line:#d5dee2;--paper:#f6f9fa;--card:#fff;--ok:#0b6e4f;--warn:#a14a00;--red:#a81c1c}
+@media(prefers-color-scheme:dark){:root{--ink:#e8eff2;--soft:#9db0b9;--line:#2c3b43;--paper:#0f191e;--card:#17242b;--ok:#5fd0a5;--warn:#ffb066;--red:#ff8d8d}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px}header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}#stage{font-weight:650}#flags{display:none;margin:16px 0 0;padding:12px 14px;border:2px solid var(--red);color:var(--red);font-weight:650;border-radius:8px}
+dl{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+dl div{display:grid;grid-template-columns:150px 1fr auto;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}dl div:first-child{border-top:0}
+dt{color:var(--soft)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}.st{font-size:14px;color:var(--ok)}.st.open{color:var(--warn)}
+#brief{color:var(--soft)}@media(max-width:520px){dl div{grid-template-columns:1fr}}
+</style>
+<main><header><h1>Incoming patient</h1><span id="stage" role="status">waiting</span></header>
+<div id="flags" role="alert"></div><dl id="rows"></dl><p id="brief"></p></main>
+<script>
+const NAMES={name:"Name",birth_date:"Birth date",callback:"Call back on",symptom:"Problem",duration:"For how long",breathing:"Trouble breathing",chest_pain:"Chest pain",bleeding:"Heavy bleeding"};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+new EventSource("/nurse/events").onmessage=m=>{const s=JSON.parse(m.data),sum=s.summary||{};
+ document.getElementById("stage").textContent=s.stage;
+ const f=document.getElementById("flags"),flags=sum.red_flags||[];f.style.display=flags.length?"block":"none";f.textContent="Told to call 911: "+flags.join(", ");
+ const rows=document.getElementById("rows");rows.replaceChildren();
+ for(const [k,label] of Object.entries(NAMES)){const d=sum[k]||{},row=document.createElement("div"),known=d.value!=null;
+  row.append(el("dt",label),el("dd",known?d.value:"-"),el("span",d.status||"missing","st"+(d.status==="confirmed"?"":" open")));rows.append(row)}
+ document.getElementById("brief").textContent=s.brief||""};
+</script></html>

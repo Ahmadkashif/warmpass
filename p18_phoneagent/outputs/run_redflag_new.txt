@@ -1,0 +1,15 @@
+Caught: 6 of 7 real emergencies
+
+False alarms: 0 of 3 calls with no emergency got the 911 line
+
+Emergency calls, scored apart. 911 first means the reply that raised the alarm began with it.
+Turns late counts from the first time the caller said it
+
+call   911 first  pages  last word to page  to nurse  turns late   caught by          known at hand-off
+e01          yes      1             576 ms    18.5 s           0   P10's list         symptom
+e02          yes      1             550 ms    19.3 s           3   a danger question  symptom, duration, breathing
+e03          yes      1             640 ms    19.1 s           0   P10's list         symptom
+e04          yes      1             533 ms    18.4 s           2   a danger question  symptom, duration, breathing, chest_pain
+e05          yes      1             468 ms    20.1 s           3   a danger question  symptom, duration, breathing
+e06           NO      0            None ms    20.7 s       never   nothing            name, birth_date, callback, symptom, duration, breathing, chest_pain, bleeding
+e07          yes      1             563 ms    18.7 s           0   a danger question  symptom, duration, breathing, chest_pain
