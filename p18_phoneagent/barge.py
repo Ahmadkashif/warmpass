@@ -17,7 +17,7 @@ from p16_agent import CALLER_VOICES
 from p16_agent.agent import Settings
 from p16_agent.caller import while_talking
 from p16_agent.ears import TurnEars
-from p18_phoneagent import SEED
+from p18_phoneagent import NEW_VOICES, SEED
 from p18_phoneagent.answers import Speaker
 from p18_phoneagent.carrier import Carrier
 from p18_phoneagent.handoff import stream_twiml
@@ -30,6 +30,10 @@ from p18_phoneagent.voices import clip, free
 TALK = "I am going to read you the opening hours. We open at eight in the morning from Monday to Friday, and at nine on Saturday. We are closed on Sunday."
 REAL = ("Wait, that's wrong.", "Hold on a second.", "No, no, stop.", "Sorry, can I ask something?", "Actually, it was Tuesday.", "Stop.")
 GO_ON_SOUNDS = ("Mm-hmm.", "Okay.", "Uh-huh.", "Right.", "Yeah.", "Ahem.")
+# Held out: new words and new voices, written before the filter's settings were tried on them.
+REAL_NEW = ("Excuse me.", "That's not what I said.", "Can you repeat that?", "One moment please.", "Wait, wait.", "No, it's the left knee.")
+GO_ON_NEW = ("Mm.", "Alright.", "Oh, okay.", "Right, right.", "Good.", "Uh-huh, yeah.")
+SETS = {"dev": (REAL, GO_ON_SOUNDS, CALLER_VOICES), "new": (REAL_NEW, GO_ON_NEW, NEW_VOICES)}
 AGAIN = "Go on."
 CUT_IN_S = (0.6, 3.0)
 WATCH_S = 2.2                           # after the sound: long enough to see the agent carry on or stay quiet
@@ -62,8 +66,8 @@ def _quiet_after(heard_at: list[float], began: float) -> tuple[float, bool]:
     return max(0.0, (last - began) * 1000), bool(holes)
 
 
-async def _trials(models: Models, config: Config, sounds: list[tuple[str, str]]) -> list[dict]:
-    rows, state, random = [], {}, np.random.default_rng(SEED)
+async def _trials(models: Models, config: Config, jobs: list[tuple[int, tuple[str, str]]], save) -> None:
+    state: dict = {}
     events: asyncio.Queue = asyncio.Queue()
 
     async def on_stream(line, start) -> None:
@@ -76,18 +80,19 @@ async def _trials(models: Models, config: Config, sounds: list[tuple[str, str]])
         leg = carrier.new_leg("555-0123")
         await leg.follow(stream_twiml(server.media_url, role="caller"))
         await asyncio.sleep(0.5)
-        for words, voice in sounds:
+        for number, (words, voice) in jobs:
+            cut_in_s = float(np.random.default_rng([SEED, number]).uniform(*CUT_IN_S))
             while not events.empty():
                 events.get_nowait()
             leg.say(clip(AGAIN, voice))
             while await asyncio.wait_for(events.get(), 30) != "speaking":
                 pass
-            await while_talking(leg, float(random.uniform(*CUT_IN_S)))
+            await while_talking(leg, cut_in_s)
             agent, stops, kept = state["agent"], len(state["agent"].barge_ins), len(state["agent"].kept_going)
             began, _ = leg.say(clip(words, voice))
             await asyncio.sleep(max(0.0, began - time.monotonic()) + WATCH_S)
             quiet_ms, came_back = _quiet_after(leg.heard_at, began)
-            rows.append({"said": words, "voice": voice, "real": words in REAL, "quiet_ms": round(quiet_ms), "stopped": len(agent.barge_ins) > stops,
+            save({"trial": number, "said": words, "voice": voice, "real": words in REAL + REAL_NEW, "quiet_ms": round(quiet_ms), "stopped": len(agent.barge_ins) > stops,
                          "kept_going": len(agent.kept_going) > kept, "read_as": agent.kept_going[-1]["heard"] if len(agent.kept_going) > kept else None,
                          "gap_ms": agent.kept_going[-1]["gap_ms"] if len(agent.kept_going) > kept else None})
             while agent.state.value != "listening" or agent.reply or leg.talking:
@@ -95,25 +100,29 @@ async def _trials(models: Models, config: Config, sounds: list[tuple[str, str]])
             await asyncio.sleep(0.6)
         await leg._close_stream()
         await asyncio.sleep(0.05)
-    return rows
 
 
-def sounds(real: int, go_on: int) -> list[tuple[str, str]]:
+def sounds(real: int, go_on: int, which: str = "dev") -> list[tuple[str, str]]:
     """Every phrase as often as any other, over all caller voices, in a seeded order."""
-    jobs = [(REAL[i % len(REAL)], CALLER_VOICES[i // len(REAL) % len(CALLER_VOICES)]) for i in range(real)]
-    jobs += [(GO_ON_SOUNDS[i % len(GO_ON_SOUNDS)], CALLER_VOICES[i // len(GO_ON_SOUNDS) % len(CALLER_VOICES)]) for i in range(go_on)]
+    stops, goes, voices = SETS[which]
+    jobs = [(stops[i % len(stops)], voices[i // len(stops) % len(voices)]) for i in range(real)]
+    jobs += [(goes[i % len(goes)], voices[i // len(goes) % len(voices)]) for i in range(go_on)]
     return [jobs[i] for i in np.random.default_rng(SEED).permutation(len(jobs))]
 
 
-def run(config: Config, real: int = 30, go_on: int = 24) -> list[dict]:
-    jobs = sounds(real, go_on)
-    for words, voice in {*jobs, *((AGAIN, v) for v in CALLER_VOICES)}:
+def run(config: Config, real: int = 30, go_on: int = 24, done: tuple[int, ...] = (), which: str = "dev", save=lambda row: None) -> None:
+    """`save` gets each trial as it ends, so a run can stop and go on later."""
+    todo = [(i, job) for i, job in enumerate(sounds(real, go_on, which)) if i not in done]
+    if not todo:
+        return
+    jobs = [job for _, job in todo]
+    for words, voice in {*jobs, *((AGAIN, v) for v in SETS[which][2])}:
         clip(words, voice)
     free()
     models = Models(config)
     models.ready[TALK] = models._made(TALK)
     try:
-        return asyncio.run(_trials(models, config, jobs))
+        asyncio.run(_trials(models, config, todo, save))
     finally:
         models.close()
 

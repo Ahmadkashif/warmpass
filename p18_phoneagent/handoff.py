@@ -33,6 +33,9 @@ def conference_twiml(room: str) -> str:
     return f'<Response><Dial><Conference beep="false" endConferenceOnExit="true">{room}</Conference></Dial></Response>'
 
 
+NO_DANGER = ", ".join(SPOKEN_NO[name] for name in RED_FLAG_DETAILS).capitalize() + "."        # the usual line, voiced before the call
+
+
 def _danger_words(summary: dict, flagged: list[str]) -> str:
     found: dict[str, list[str]] = {"yes": [], "no": [], "unclear": [], "unasked": []}
     for name in RED_FLAG_DETAILS:
@@ -100,21 +103,31 @@ class WarmTransfer:
         self.api, self.media_url, self.desk, self.voice, self.number = api, media_url, desk, voice, nurse_number
         self.clock, self.accepted, self.no_answer, self.over = Clock(), asyncio.Event(), asyncio.Event(), asyncio.Event()
         self.picked_up, self.briefed = asyncio.Event(), asyncio.Event()
+        self.may_join = asyncio.Event()
+        self.may_join.set()
         self.on_brief_over = lambda: None
         self.words: list[str] = []
         self.sound: asyncio.Task | None = None
 
-    # [S14] The screen first, then the phone. The brief is made while the phone rings.
+    def prepare(self, summary: dict) -> None:
+        """Start voicing the brief. If the caller changed something since, it is made again."""
+        if (words := brief(summary)) != self.words:
+            if self.sound:
+                self.sound.cancel()
+            self.words, self.made = words, asyncio.Queue()
+            self.sound = asyncio.create_task(self._make_sound(words, self.made), name="brief")
+
+    # [S14] The screen first, then the phone. The brief is made while the caller hears "I'm connecting you".
     async def run(self, caller_sid: str, call_id: str, summary: dict, last_answer: float) -> str:
         clock, clock.last_answer, clock.ringing = self.clock, last_answer, time.monotonic()
         self.desk.show(stage="ringing", call=call_id, summary=summary)
-        self.words = brief(summary)
-        self.sound = asyncio.create_task(self._make_sound(), name="brief")
+        self.prepare(summary)
         nurse_sid = await self.api.create_call(self.number, stream_twiml(self.media_url, role="nurse", call=call_id), self._status)
         if not await self._nurse_took_it():
             clock.outcome = "no nurse"
             self.desk.show(stage="no answer")
             return clock.outcome
+        await self.may_join.wait()                          # never cut the agent off in the middle of "call 911"
         room = f"room-{call_id}"
         await asyncio.gather(self.api.update_call(nurse_sid, conference_twiml(room)), self.api.update_call(caller_sid, conference_twiml(room)))
         clock.connected, clock.outcome = time.monotonic(), "connected"
@@ -141,18 +154,20 @@ class WarmTransfer:
         else:
             self.no_answer.set()
 
-    async def _make_sound(self) -> list[bytes]:
-        return [await self.voice.speak(piece) for piece in self.words]
+    async def _make_sound(self, words: list[str], made: asyncio.Queue) -> None:
+        for piece in words:
+            made.put_nowait(await self.voice.speak(piece))
 
     async def nurse_line(self, line) -> None:
         """The nurse's own stream: the caller can't hear any of this."""
         line.on_digit = lambda digit: self._key(digit)
         listening = asyncio.create_task(_ignore(line), name="nurse-ears")
-        pieces = await self.sound
+        first = await self.made.get()                       # play each piece as soon as it is made
         self.clock.brief_began = time.monotonic()
         self.desk.show(stage="brief", brief=" ".join(self.words))
-        for pcm in pieces:
-            await line.play(pcm)
+        await line.play(first)
+        for _ in self.words[1:]:
+            await line.play(await self.made.get())
         await line.drain()
         self.clock.brief_ended = time.monotonic()
         self.briefed.set()

@@ -41,6 +41,7 @@ class PhoneLine:
         self.room.set()
         self.empty.set()
         self.started_at: float | None = None
+        self.frames_in = 0
         self.lost, self.closed, self.cleared_marks = 0, asyncio.Event(), 0
         self.on_digit: Callable[[str], None] = lambda digit: None
 
@@ -57,8 +58,9 @@ class PhoneLine:
             self.hang_up()
 
     def _frame(self, pcm: bytes) -> None:
-        if self.started_at is None:
-            self.started_at = time.monotonic() - FRAME_S        # the first frame covers the 20 ms before it arrived
+        self.frames_in += 1
+        began = time.monotonic() - self.frames_in * FRAME_S     # a frame that was held up says "too late". The earliest answer is right
+        self.started_at = began if self.started_at is None else min(self.started_at, began)
         try:
             self.arrived.put_nowait(pcm)
         except asyncio.QueueFull:

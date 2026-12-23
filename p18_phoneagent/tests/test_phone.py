@@ -141,3 +141,14 @@ def test_nothing_listens_beyond_this_machine():
             with pytest.raises(ValueError):
                 await carrier.new_leg("555-0101").follow(twiml("wss://example.com/media"))
     asyncio.run(go())
+
+
+def test_a_late_first_frame_does_not_shift_the_clock(monkeypatch):
+    from p18_phoneagent import phoneline
+    now = [101.0]                                           # the stream began at 100.0, but we were busy for a second
+    monkeypatch.setattr(phoneline.time, "monotonic", lambda: now[0])
+    line = phoneline.PhoneLine(lambda text: None, "MZ1")
+    for i in range(80):
+        now[0] = max(101.0, 100.0 + (i + 1) * 0.02)
+        line._frame(b"\0" * 640)
+    assert abs(line.clock(0.0) - 100.0) < 1e-6

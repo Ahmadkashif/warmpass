@@ -21,13 +21,13 @@ from p16_agent.agent import Agent, Reply, State
 from p16_agent.stages import SpeechEvent
 from p18_phoneagent.heard import Ledger
 
-HOLD_MS = 700                           # longer than this is a real interruption
-GO_ON = re.compile(r"^(mm+|mm+-?h+m+|mhm+|uh-?huh|hm+|h+uh|okay|ok|right|yeah|yes|sure|i see|got it|alright|all right)$", re.I)
+HOLD_MS = 1100                          # longer than this is a real interruption. An "mm-hmm" needs up to 860 to be over
+GO_ON = re.compile(r"^(mm+|mm+-?h+m+|mhm+|uh+-?huh|ah-?hah?|hm+|h+uh|a?hem|okay|ok|right|yeah|yes|yep|yup|sure|i see|got it|alright|all right)$", re.I)
 
 
 def is_go_on(text: str) -> bool:
     """Nothing but "mm-hmm" and its family. No words at all, such as a cough, also counts."""
-    parts = [p for p in re.split(r"[^a-zA-Z' -]+", text) if p.strip()]
+    parts = [p for p in re.split(r"[^a-zA-Z' -]+", re.sub(r"^and ", "", text.strip(), flags=re.I)) if p.strip()]
     return all(GO_ON.match(p.strip()) for p in parts)
 
 
@@ -85,7 +85,7 @@ class PhoneAgent(Agent):
         """The sound was short. Read it, then carry on or stop."""
         hold, self.held = self.held, None
         hold.timer.cancel()
-        text = "" if hold.question_heard else await self.stt.transcribe(b"".join(self._since(hold.event)))
+        text = "" if hold.question_heard else await self._short_sound(b"".join(self._since(hold.event)))
         if not hold.question_heard and is_go_on(text):
             self.line.resume()
             self.turn_open, self.skip_end = False, True
@@ -94,6 +94,13 @@ class PhoneAgent(Agent):
             return
         await self._stop_for(hold)
         await super()._on_speech(event)
+
+    async def _short_sound(self, pcm: bytes) -> str:
+        self.stt.expect("go_on")
+        try:
+            return await self.stt.transcribe(pcm)
+        finally:
+            self.stt.expect(self.dialogue.listens_for)
 
     async def _stop_for(self, hold: Hold) -> None:
         words = self._since(hold.event)

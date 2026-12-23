@@ -14,13 +14,17 @@ import soxr
 
 from p16_agent import CALLER_VOICES, VOICE_RATE_HZ
 from p16_agent.voice import first_sound, last_sound, to_pcm16
-from p18_phoneagent import AGENT_RATE_HZ, CALLER_AUDIO_DIR, SEED, wire
+from p18_phoneagent import AGENT_RATE_HZ, CALLER_AUDIO_DIR, NEW_VOICES, NEW_VOICES_DIR, SEED, wire
 
 
 @lru_cache(maxsize=1)                   # one at a time: each is a full copy of the model
 def _speaker(voice: str):
     from p16_agent.voice import Kokoro
-    return Kokoro(voice=voice, threads=4)
+    if voice not in NEW_VOICES:
+        return Kokoro(voice=voice, threads=4)
+    speaker = Kokoro(threads=4)
+    speaker.style = np.fromfile(NEW_VOICES_DIR / f"{voice}.bin", dtype=np.float32).reshape(speaker.style.shape)
+    return speaker
 
 
 def clip(text: str, voice: str = CALLER_VOICES[0]) -> bytes:

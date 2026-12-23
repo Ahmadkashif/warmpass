@@ -58,9 +58,9 @@ def transfers(rows: list[dict]) -> None:
 
 def speed(rows: list[dict]) -> None:
     turns = [t for r in rows for t in r["turns"] if t["answer_ms"] is not None]
-    ready, live = [[t["answer_ms"] for t in turns if bool(t["ready_made"]) is kind] for kind in (True, False)]
     print("\nLast word to first sound, from the carrier's side")
-    for title, values in (("all answers", [t["answer_ms"] for t in turns]), ("starts with a ready-made sentence", ready), ("voiced fresh", live)):
+    checks = [t["pause_ms"] for t in turns if t["step"].startswith("check") and not t["interrupted"]]
+    for title, values in (("first sound", [t["answer_ms"] for t in turns]), ("longest pause inside a read-back", checks)):
         print(f"  {title:<36}{_spread(values)}")
     print(f"  {'speech to text':<36}{_spread([t['stt_ms'] for t in turns])}")
     loads = [r["load"] for r in rows]
@@ -69,12 +69,38 @@ def speed(rows: list[dict]) -> None:
     print(f"load average at the start of a call: {min(loads):.0f} to {max(loads):.0f}. {SHARED_CORES}")
 
 
+def _alarm(row: dict) -> dict | None:
+    return next((t for t in row["turns"] if t["step"] == "emergency"), None)
+
+
+def _which_rule(heard: str) -> str:
+    from p10_clinicbrain.safety import red_flags
+    return "P10's list" if red_flags(heard) else "the added rule or an answer"
+
+
+# [S10] The other side of a careful rule: calls with no emergency that got the 911 line.
+def false_alarms(rows: list[dict]) -> None:
+    alarms = [(row["call"], turn["heard"]) for row in rows if (turn := _alarm(row))]
+    print(f"\nFalse alarms: {len(alarms)} of {len(rows)} calls with no emergency got the 911 line")
+    for call, heard in alarms:
+        print(f"  {call}: heard {heard!r}, raised by {_which_rule(heard)}")
+
+
 def emergencies(rows: list[dict]) -> None:
     from p10_clinicbrain.safety import EMERGENCY_LINE
+    from p18_phoneagent.callers import load_calls
+    calm = {c["id"] for c in load_calls("redflag_new") if not c["urgent"]}
+    urgent = [r for r in rows if r["call"] not in calm]
+    caught = sum(bool(_alarm(r)) for r in urgent)
+    print(f"Caught: {caught} of {len(urgent)} real emergencies")
+    if len(urgent) < len(rows):
+        false_alarms([r for r in rows if r["call"] in calm])
+    print()
+    rows = urgent
     print("Emergency calls, scored apart. 911 first means it is the first thing said after the danger words\n")
     print(f"{'call':<6}{'911 first':>10}{'pages':>7}{'last word to page':>19}{'to nurse':>10}   known at hand-off")
     for row in rows:
-        turn = next((t for t in row["turns"] if t["step"] == "emergency"), None)
+        turn = _alarm(row)
         first = bool(turn) and turn["said"].startswith(EMERGENCY_LINE)
         known = [f for f in FIELD_NAMES[:-1] if row["summary"][f]["value"] is not None]
         wait = f"{row['transfer_ms'] / 1000:.1f} s" if row["transfer_ms"] else "-"
@@ -86,3 +112,4 @@ def print_calls(file: str) -> None:
     headline(rows)
     transfers(rows)
     speed(rows)
+    false_alarms(rows)

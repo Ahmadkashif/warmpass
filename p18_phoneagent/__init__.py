@@ -17,6 +17,8 @@ PACKAGE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = PACKAGE_DIR / "outputs"
 CALLS_DIR = PACKAGE_DIR / "calls"
 DATA_DIR = PACKAGE_DIR.parent / "data"
+NEW_VOICES_DIR = DATA_DIR / "p18_voices"                         # Kokoro voices used only for the held-out sets
+NEW_VOICES = ("bf_emma", "bm_george", "am_fenrir", "af_sarah")
 CALLER_AUDIO_DIR = DATA_DIR / "p18_audio"                       # synthetic voices, rebuilt from calls/*.jsonl
 
 HOST = "127.0.0.1"                      # nothing in this build listens anywhere else

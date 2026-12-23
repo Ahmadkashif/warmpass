@@ -38,7 +38,7 @@ def load_calls(split: str) -> list[dict]:
 
 
 def voice_for(call: dict) -> str:
-    return CALLER_VOICES[int(call["id"][1:]) % len(CALLER_VOICES)]
+    return call.get("voice") or CALLER_VOICES[int(call["id"][1:]) % len(CALLER_VOICES)]
 
 
 def lines_of(call: dict) -> list[str]:
@@ -49,6 +49,7 @@ def lines_of(call: dict) -> list[str]:
             f"{t['name']}. {spell(last)}", as_words(first), as_words(last), DOES_NOT_KNOW, CALLER_REPLY, "Yes, please."]
     said += [call["birth_date_said"]] if t["birth_date"] else []
     said += [number_in_words(t["callback"])]
+    said += list(call.get("says", {}).values())
     said += [call[k] for k in ("asks", "cuts_in", "danger") if call.get(k)]
     return said
 
@@ -113,6 +114,8 @@ class Caller:
         if step == "check_name":
             first_ok, last_ok = say_spelled(first) in said, say_spelled(last) in said
             return self._verdict(first_ok and last_ok, BOTH_WRONG if not first_ok and not last_ok else LAST_WRONG if first_ok else FIRST_WRONG)
+        if step in self.call.get("says", {}):
+            return self.call["says"][step]
         return {"symptom": self.call["symptom_again"], "duration": self.call["duration_said"], "breathing": "No.", "chest_pain": "No.",
                 "bleeding": "No, nothing like that.", "birth_date": self.call["birth_date_said"] if t["birth_date"] else DOES_NOT_KNOW,
                 "name": f"{t['name']}. {spell(last)}", "words_first": as_words(first), "words_last": as_words(last), "which_name": LAST_WRONG,

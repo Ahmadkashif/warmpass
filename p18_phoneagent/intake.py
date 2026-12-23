@@ -188,12 +188,12 @@ class Intake:
             if answer:
                 self.s.details[self.s.asking] = Detail("yes", CONFIRMED, 1, "said")
                 return [self.s.asking]
-        return red_flags(text)
+        return red_flags(text) or d.near_danger(text)
 
     def _emergency(self, flags: list[str], text: str) -> Move:
         self.s.flags = flags
         story = self.s.details["symptom"]
-        story.value = story.value or d.symptom(text)            # nobody confirmed it, and the brief says so
+        story.value = story.value or d.symptom(text) or d.in_their_words(text)      # not confirmed, and the brief says so
         self.on_flag(", ".join(flags))
         self.s.asking = "transfer"
         return Move("emergency", (EMERGENCY_TRANSFER,), urgent=EMERGENCY_LINE)

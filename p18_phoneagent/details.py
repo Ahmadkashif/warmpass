@@ -55,6 +55,20 @@ def danger(text: str) -> bool | None:
     return True if soft_yes or YES.search(text) else None
 
 
+# The danger list wants exact words, and a phone line bends them: "can't catch" came out as "uncatch".
+BREATH = re.compile(r"\b(my|his|her|their|your|the) breath\b|\b(catch|get|find)\w* (\w+ )?breath\b", re.I)
+BREATH_IS_FINE = re.compile(r"\b(fine|okay|ok|normal|smells?|stinks?|bad breath)\b", re.I)
+
+
+FACE = re.compile(r"\b(face|mouth|smile)\b.{0,25}\b(numb|droop\w*|crooked|lopsided)\b", re.I)
+
+
+def near_danger(text: str) -> list[str]:
+    """Worrying talk about breath or a face, beyond the exact words of P10's list. A false alarm costs a sentence, and a miss can cost a life."""
+    breath = BREATH.search(text) and not BREATH_IS_FINE.search(text)
+    return ["breathing"] * bool(breath) + ["stroke signs"] * bool(FACE.search(text))
+
+
 def does_not_know(text: str) -> bool:
     return bool(DOES_NOT_KNOW.search(text))
 
@@ -158,6 +172,10 @@ OPENERS = re.compile(r"^(hi|hello|hey|yes|yeah|well|um+|uh+|so|oh|okay|good even
 CALLING = re.compile(r"^(i.?m (just )?calling (because|about|for)|i.?m having|i.?ve (got|had|been having)|i have|i got|i think i have|it.?s|there.?s|he.?s got|"
                      r"she.?s got|he has|she has|he.?s had|she.?s had)\s+", re.I)
 MOST_SYMPTOM_WORDS = 12
+
+
+def in_their_words(text: str) -> str:
+    return "caller said: " + " ".join(once(text).rstrip(".!?").split()[:MOST_SYMPTOM_WORDS])
 
 
 def symptom(text: str) -> str | None:

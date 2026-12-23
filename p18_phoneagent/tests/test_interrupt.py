@@ -1,5 +1,6 @@
 """The interruption logic on fakes: no model, no network, real time."""
 import asyncio
+from types import SimpleNamespace
 import inspect
 
 import pytest
@@ -12,8 +13,8 @@ from p18_phoneagent.interrupt import PhoneAgent, is_go_on
 
 
 @pytest.mark.parametrize("text,want", [
-    ("Mm-hmm.", True), ("Okay.", True), ("Uh-huh, okay.", True), ("Right.", True), ("", True), ("I see.", True),
-    ("Wait.", False), ("No.", False), ("Okay, but it's four days", False), ("Stop", False), ("Actually", False),
+    ("Mm-hmm.", True), ("Okay.", True), ("Uh-huh, okay.", True), ("Right.", True), ("", True), ("I see.", True), ("And Mm-hmm.", True), ("Ahem.", True), ("Yep.", True),
+    ("Wait.", False), ("No.", False), ("Okay, but it's four days", False), ("Stop", False), ("Actually", False), ("And stop", False), ("Oh, hi.", False),
 ])
 def test_what_means_go_on(text, want):
     assert is_go_on(text) is want
@@ -65,6 +66,8 @@ class Stt:
     def __init__(self, text):
         self.text = text
 
+    def expect(self, kind): ...
+
     async def transcribe(self, pcm):
         return self.text
 
@@ -73,7 +76,7 @@ async def _sound_over_the_agent(text: str, ends: bool = True, question_heard: bo
     """The agent is speaking and the caller makes a sound."""
     from p16_agent.agent import State
     line, stopped = Line(), []
-    agent = PhoneAgent(line, None, Stt(text), None, None, None, hold_ms=120)
+    agent = PhoneAgent(line, None, Stt(text), None, None, SimpleNamespace(listens_for="yes_no"), hold_ms=120)
     agent.state, agent.recent = State.SPEAKING, [bytes(AGENT_FRAME_BYTES)] * 40
     agent._question_heard = lambda: question_heard
 

@@ -22,6 +22,7 @@ HINTS = {
     "name": "Nora Quill, Q-U-I-L-L. Hugo Zabel, Z-A-B-E-L.",
     "words": "Queen, Uncle, Ice, Lemon, Lemon.",
     "callback": "555-0123. 555-0190.",
+    "go_on": "Mm-hmm. Uh-huh. Okay. Wait. Ahem. Stop. Yeah. No.",
 }
 
 

@@ -24,7 +24,7 @@ from p18_phoneagent.answers import ReadyVoice, Speaker, load_model
 from p18_phoneagent.callers import CALLER_REPLY, NURSE_HELLO, NURSE_VOICE, Caller, Nurse, voice_for
 from p18_phoneagent.carrier import Carrier
 from p18_phoneagent.details import CONFIRMED
-from p18_phoneagent.handoff import WarmTransfer, stream_twiml
+from p18_phoneagent.handoff import NO_DANGER, PRESS_ONE, WarmTransfer, stream_twiml
 from p18_phoneagent.intake import GREETING, NOBODY_CAME, READY_MADE, Intake, say_time
 from p18_phoneagent.interrupt import HOLD_MS, PhoneAgent
 from p18_phoneagent.score import asked_again, wrong_patient
@@ -68,7 +68,7 @@ class Models:
 
         self.stt = PhoneWhisper(threads=config.threads, hints=config.hints)
         self.kokoro = Kokoro(threads=config.threads)
-        self.ready = {text: self._made(text) for text in (GREETING, *READY_MADE)}
+        self.ready = {text: self._made(text) for text in (GREETING, *READY_MADE, NO_DANGER, PRESS_ONE)}
         self.voice = ReadyVoice(self.kokoro, self.ready)
         self.searcher, self.model = None, None
         if answers:
@@ -108,6 +108,7 @@ class Call:
         self.nurse = Nurse(answers_after)
         self.agent: PhoneAgent | None = None
         self.transfer: WarmTransfer | None = None
+        self.ringing = False
         self.jobs: set[asyncio.Task] = set()
 
     # ---- what the agent may do to the world ---------------------------------------------------------
@@ -163,15 +164,24 @@ class Call:
         self.caller.on_event(kind, data)
         self.show(kind, data)
         if kind == "turn":
-            self.desk.show(stage=self.desk.state["stage"] if self.transfer else "talking", summary=self.intake.summary())
-        if kind == "answered" and data.step in ("transfer", "emergency") and not self.transfer:
-            self.agent.muted = True
-            self._start(self._hand_over(), "transfer")
+            self.desk.show(stage=self.desk.state["stage"] if self.ringing else "talking", summary=self.intake.summary())
+        step = data if kind == "speaking" else data.step if kind == "answered" else ""
+        if step in ("transfer", "emergency"):
+            self._connect(step, said=kind == "answered")
         elif kind == "answered" and data.step == "booked":
             self.over.set()
 
+    def _connect(self, step: str, said: bool) -> None:
+        """An emergency rings the nurse at once. Otherwise the caller may still say "wait", so only the brief is made early."""
+        self.transfer = self.transfer or WarmTransfer(self.carrier, self.server.media_url, self.desk, self.models.voice, NURSE_NUMBER)
+        self.transfer.may_join.set() if said else self.transfer.may_join.clear()
+        if (said or step == "emergency") and not self.ringing:
+            self.ringing = self.agent.muted = True
+            self._start(self._hand_over(), "transfer")
+        elif not self.ringing:
+            self.transfer.prepare(self.intake.summary())
+
     async def _hand_over(self) -> None:
-        self.transfer = WarmTransfer(self.carrier, self.server.media_url, self.desk, self.models.voice, NURSE_NUMBER)
         self.transfer.on_brief_over = lambda: self._start(self.nurse.after_the_brief(), "nurse")
         outcome = await self.transfer.run(self.leg.sid, self.id, self.intake.summary(), self.caller.stopped_at)
         self.show("transfer", self.transfer)
@@ -239,7 +249,7 @@ class Call:
                 "asked_again": asked_again(summary, said, truth), "wrong_patient": wrong_patient(summary, truth),
                 "listed": truth.get("patient_id") is not None, "misses_a_mistake": bool(self.call.get("misses_a_mistake")), "missed_one": self.caller.agreed_to_a_mistake,
                 "outcome": clock.outcome if clock else "none", "transfer_ms": clock.total_ms if clock else None, "steps_ms": clock.steps_ms() if clock else {},
-                "bookings": self.bookings, "booked": self.book.all(), "keys": self.leg.keys, "turns": [self._turn(t) for t in self.agent.turns],
+                "bookings": self.bookings, "booked": self.book.all(), "keys": self.leg.keys, "turns": [self._turn(t, after) for t, after in zip(self.agent.turns, [*self.agent.turns[1:], None])],
                 "page_ms": round((self.page_at - self._flag_turn_end()) * 1000) if self.page_at else None, "pages": self.page_calls,
                 "log": self.agent.ledger.messages(), "model_saw": self.speaker.model_saw, "search_ms": self.speaker.search_ms, "kept_going": self.agent.kept_going,
                 "lost_frames": self.agent.line.lost, "worst_stall_ms": round(self.agent.heartbeat.worst_ms), "stalls": len(self.agent.heartbeat.stalls),
@@ -249,10 +259,12 @@ class Call:
         turn = next((t for t in self.agent.turns if t.step == "emergency"), None)
         return turn.t_speech_end if turn else self.page_at
 
-    def _turn(self, trace) -> dict:
+    def _turn(self, trace, after) -> dict:
         """Last word to first sound, both taken from what the carrier played and recorded."""
         first = next((at for at in self.leg.heard_at if at > trace.t_speech_end), None) if trace.speech_end_from == "caller clip" else None
-        return {"step": trace.step, "heard": trace.heard, "said": trace.said, "answer_ms": round((first - trace.t_speech_end) * 1000) if first else None,
+        heard = [at for at in self.leg.heard_at if first and first <= at < (after.t_speech_end if after else float("inf"))]
+        pause = max((b - a for a, b in zip(heard, heard[1:])), default=0.0)
+        return {"step": trace.step, "pause_ms": round(pause * 1000), "heard": trace.heard, "said": trace.said, "answer_ms": round((first - trace.t_speech_end) * 1000) if first else None,
                 "stt_ms": round((trace.t_stt_final - trace.t_vad_stop) * 1000), "voice_ms": round((trace.t_tts_first_audio - trace.t_first_sentence) * 1000) if trace.t_tts_first_audio else None,
                 "decided_ms": round((trace.t_eot_decision - trace.t_speech_end) * 1000), "ready_made": trace.extra.get("starts_ready_made"),
                 "interrupted": trace.interrupted, "wasted": trace.wasted_starts}

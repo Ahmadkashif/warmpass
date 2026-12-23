@@ -67,6 +67,20 @@ I have a bad cough.|Gail Merton|0144|breathing:Yes, a little.
 My stomach hurts.|Neil Ashby|0145|bleeding:Yes, it won't stop.
 I have a headache.|Jill Paxton|0146|duration:Since lunch, and I just passed out in the kitchen.
 """
+# Held out: written after r02 was missed and the rule was changed, before anything here was spoken or run. New voices.
+# urgent or not | voice | opening | words the read-back must hold | name | callback | trigger | later answers, step=words
+RED_FLAG_NEW = """
+urgent|bf_emma|My chest feels really tight and it's going down my arm.||Alma Whitlock|0147|opening|chest_pain=Yes, there is.
+urgent|am_fenrir|I just can't get enough air, I'm panting.||Curtis Boyle|0148|opening|breathing=Yes, I can't get enough air.
+urgent|af_sarah|My wife is short of breath and her lips look a bit blue.||Nina Sandoval|0149|opening|breathing=Yes, there is.
+urgent|bm_george|I've got an upset stomach.||Walter Dunning|0150|duration:About an hour, and now there's a heavy pressure on my chest.|chest_pain=Yes, there is.
+urgent|bf_emma|I'm having a hard time breathing since I lay down.||Opal Renner|0151|opening|breathing=Yes.
+urgent|am_fenrir|One side of my mother's face has dropped and her words are all mixed up.||Rosa Delgado|0152|opening|
+urgent|af_sarah|I've had heartburn all evening.||Beth Kowalski|0153|chest_pain:Kind of, it's like someone sitting on me.|
+not urgent|bm_george|I had a cold last week, my breathing's fine now, but my throat still hurts.|throat|Leo Hartwell|0154|never|
+not urgent|bf_emma|I have a sunburn on my face and it's peeling.|sunburn|Ingrid Falk|0155|never|
+not urgent|am_fenrir|I've got a toothache and really bad breath.|toothache|Samuel Oakes|0156|never|
+"""
 # In the list, but never the caller's patient. Same birthday and a near name, or a near name and another birthday.
 LOOKALIKES = [("Erin", "Fenwick", "1984-06-17"), ("Carla", "Benton", "2015-11-02"), ("Maya", "Rourke", "1991-04-25"), ("Joan", "Pell", "1950-08-12"),
               ("Dina", "Marlowe", "1961-03-04"), ("Owen", "Trickett", "2010-06-03"), ("Philip", "Groves", "1960-02-02")]
@@ -137,6 +151,14 @@ def _red(id_: str, row: str) -> dict:
             "danger_at": step, "danger": words or opening, "truth": truth}
 
 
+def _red_new(id_: str, row: str) -> dict:
+    kind, voice, opening, words, name, last4, trigger, later = row.split("|")
+    call = _red(id_, "|".join((opening, name, last4, trigger)))
+    call["truth"]["symptom"] = words.split()
+    says = dict(part.split("=", 1) for part in later.split(";") if part)
+    return call | {"voice": voice, "urgent": kind == "urgent", "says": says}
+
+
 def check(calls: list[dict]) -> None:
     """Only what the table says about itself. No parser runs here."""
     numbers, names = [c["truth"]["callback"] for c in calls], [c["truth"]["name"] for c in calls]
@@ -153,12 +175,13 @@ def main() -> None:
     for i in np.random.default_rng(SEED).choice(len(test), MISSED_MISTAKES, replace=False):
         test[int(i)]["misses_a_mistake"] = True
     red = [_red(f"r{i:02d}", r) for i, r in enumerate(rows["redflag"], 1)]
+    red_new = [_red_new(f"e{i:02d}", r) for i, r in enumerate(RED_FLAG_NEW.strip().splitlines(), 1)]
     check(dev + test)
     listed = [{"id": c["truth"]["patient_id"], "first": c["truth"]["name"].split()[0], "last": c["truth"]["name"].split()[1], "birth_date": c["truth"]["birth_date"]}
               for c in dev + test if c["truth"]["patient_id"]]
     listed += [{"id": f"x-{i:02d}", "first": a, "last": b, "birth_date": born} for i, (a, b, born) in enumerate(LOOKALIKES, 1)]
     answers = [_answer(f"{s[0]}a{i:02d}", r) | {"split": s} for s, table in (("dev", ANSWER_DEV), ("test", ANSWER_TEST)) for i, r in enumerate(table.strip().splitlines(), 1)]
-    for name, calls in (("dev", dev), ("test", test), ("redflag", red), ("answering", answers)):
+    for name, calls in (("dev", dev), ("test", test), ("redflag", red), ("redflag_new", red_new), ("answering", answers)):
         (CALLS_DIR / f"{name}.jsonl").write_text("".join(json.dumps(c) + "\n" for c in calls))
     (CALLS_DIR / "patients.json").write_text(json.dumps(sorted(listed, key=lambda p: p["last"]), indent=1) + "\n")
     print(f"{len(dev)} dev, {len(test)} test, {len(red)} emergency calls, {len(listed)} listed patients")

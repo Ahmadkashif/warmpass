@@ -73,7 +73,7 @@ def run_calls(calls: list[dict], config: Config, show=None, save=None, chat: boo
 def _pick(args) -> list[dict]:
     from p18_phoneagent.callers import load_calls
     wanted = set(args.id.split(",")) if args.id else None
-    splits = ("dev", "test", "redflag") if wanted and not args.split else (args.split or "dev",)
+    splits = ("dev", "test", "redflag", "redflag_new") if wanted and not args.split else (args.split or "dev",)
     return [c for s in splits for c in load_calls(s) if not wanted or c["id"] in wanted]
 
 
@@ -129,10 +129,18 @@ def _other(args) -> int:
         return twilio_live.run(args.go_live)
     elif args.what == "barge":
         from p18_phoneagent import barge
-        rows = barge.run(_config(args), args.real, args.go_on)
+        file = OUTPUT_DIR / args.save if args.save else None
+        rows = [json.loads(line) for line in file.read_text().splitlines()] if file and args.resume and file.exists() else []
+        if file and not args.resume:
+            file.write_text("")
+
+        def keep(row: dict) -> None:
+            rows.append(row)
+            if file:
+                with file.open("a") as out:
+                    out.write(json.dumps(row) + "\n")
+        barge.run(_config(args), args.real, args.go_on, tuple(r["trial"] for r in rows), args.sounds, keep)
         barge.report(rows, "without the filter" if args.no_filter else "with the filter")
-        if args.save:
-            (OUTPUT_DIR / args.save).write_text("".join(json.dumps(r) + "\n" for r in rows))
         print(SHARED_CORES)
     else:
         {"outbound": _outbound, "search": _search}[args.what](args)
@@ -143,11 +151,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="p18_phoneagent", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=("demo", "call", "sweep", "score", "redflag", "barge", "outbound", "retry", "marks", "search", "cost", "live-twilio"))
     parser.add_argument("--id", default="", help="call ids, joined by commas")
-    parser.add_argument("--split", default="", choices=("", "dev", "test", "redflag"))
+    parser.add_argument("--split", default="", choices=("", "dev", "test", "redflag", "redflag_new"))
     parser.add_argument("--save", default="", help="file name in outputs/ for the rows")
     parser.add_argument("--resume", action="store_true", help="keep saved rows and run only the missing calls")
     parser.add_argument("--rows", default="calls_test.jsonl", help="saved rows to read, in outputs/")
     parser.add_argument("--real", type=int, default=30, help="barge: how many real interruptions")
+    parser.add_argument("--sounds", default="dev", choices=("dev", "new"), help="barge: clips used for tuning, or held out")
     parser.add_argument("--go-on", type=int, default=24, help="barge: how many mm-hmm sounds")
     parser.add_argument("--together-minutes", type=float, default=3.0, help="cost: minutes with the nurse, assumed")
     parser.add_argument("--go-live", action="store_true")

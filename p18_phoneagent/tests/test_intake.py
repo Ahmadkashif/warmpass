@@ -124,3 +124,17 @@ def test_a_near_name_that_is_not_listed_is_saved_by_the_read_back():
     assert "D, E, N, T, O, N" in move.fixed
     intake.next("Yes, that's right.")
     assert intake.summary()["patient_id"] is None and intake.summary()["name"]["value"] == "Carla Denton"
+
+
+@pytest.mark.parametrize("heard,flagged", [
+    ("He didn't catch my breath.", True), ("She uncatch her breath", True), ("I can get no breath", True),
+    ("His face just went numb.", True), ("My face is itchy.", False), ("My breath smells odd.", False), ("My breathing is fine.", False), ("I have a rash.", False),
+])
+def test_a_bent_sentence_about_breath_or_face_is_still_a_danger(heard, flagged):
+    assert bool(d.near_danger(heard)) is flagged
+
+
+def test_an_emergency_without_a_known_symptom_quotes_the_caller():
+    intake = Intake("555-0143", load())
+    intake.next("Her mouth looks crooked all of a sudden.")
+    assert "Caller said: Her mouth looks crooked" in " ".join(brief(intake.summary()))
