@@ -99,7 +99,7 @@ def spoken_name(text: str) -> tuple[str | None, str | None, str | None]:
     said, letters = [], ""
     for token in tokens:
         plain = token.replace("-", "")
-        if len(said) >= 2 and (len(plain) == 1 or token.isupper() or "-" in token or letters):
+        if "-" in token or (len(said) >= 2 and (len(plain) == 1 or token.isupper() or letters)):
             letters += plain
         elif token.lower() not in NOT_NAMES and "-" not in token and len(plain) > 1:
             said.append(token.capitalize())
