@@ -1,0 +1,20 @@
+{"id": "da01", "who": "person", "says": "Hello?", "beep_hz": 0, "beep_ms": 0, "split": "dev"}
+{"id": "da02", "who": "person", "says": "Yeah, hi, who's this?", "beep_hz": 0, "beep_ms": 0, "split": "dev"}
+{"id": "da03", "who": "person", "says": "Good evening, this is Lena speaking.", "beep_hz": 0, "beep_ms": 0, "split": "dev"}
+{"id": "da04", "who": "person", "says": "Hello? <0.5> Hello?", "beep_hz": 0, "beep_ms": 0, "split": "dev"}
+{"id": "da05", "who": "person", "says": "Hi, sorry, one second. <0.4> Okay, go ahead.", "beep_hz": 0, "beep_ms": 0, "split": "dev"}
+{"id": "da06", "who": "machine", "says": "Hi, you've reached Marcus. I can't come to the phone right now. Please leave a message after the tone.", "beep_hz": 1000, "beep_ms": 400, "split": "dev"}
+{"id": "da07", "who": "machine", "says": "You have reached the voicemail box of five five five, zero one zero nine. <0.7> Please record your message.", "beep_hz": 1400, "beep_ms": 250, "split": "dev"}
+{"id": "da08", "who": "machine", "says": "Hey, it's Ruth. Leave a message.", "beep_hz": 850, "beep_ms": 500, "split": "dev"}
+{"id": "da09", "who": "machine", "says": "Hello. <0.8> We're not home right now, so leave your name and number after the beep.", "beep_hz": 1000, "beep_ms": 300, "split": "dev"}
+{"id": "da10", "who": "machine", "says": "The person you are calling is not available. At the tone, please record your message. When you are finished, you may hang up.", "beep_hz": 440, "beep_ms": 600, "split": "dev"}
+{"id": "ta01", "who": "person", "says": "Hello, Selma here.", "beep_hz": 0, "beep_ms": 0, "split": "test"}
+{"id": "ta02", "who": "person", "says": "Hi.", "beep_hz": 0, "beep_ms": 0, "split": "test"}
+{"id": "ta03", "who": "person", "says": "Good evening, Hyde residence, who is calling please?", "beep_hz": 0, "beep_ms": 0, "split": "test"}
+{"id": "ta04", "who": "person", "says": "Um, hello? <0.6> Is anyone there?", "beep_hz": 0, "beep_ms": 0, "split": "test"}
+{"id": "ta05", "who": "person", "says": "Yes, speaking.", "beep_hz": 0, "beep_ms": 0, "split": "test"}
+{"id": "ta06", "who": "machine", "says": "Hi, this is Dennis. I'm away from my phone. Leave me a message and I'll call you back.", "beep_hz": 1000, "beep_ms": 350, "split": "test"}
+{"id": "ta07", "who": "machine", "says": "Your call has been forwarded to an automatic voice message system. <0.6> At the tone, please record your message.", "beep_hz": 1400, "beep_ms": 300, "split": "test"}
+{"id": "ta08", "who": "machine", "says": "Hey, it's Megan, you know what to do.", "beep_hz": 900, "beep_ms": 400, "split": "test"}
+{"id": "ta09", "who": "machine", "says": "Hi there! <0.9> Sorry we missed your call. Please leave your name and number.", "beep_hz": 1200, "beep_ms": 250, "split": "test"}
+{"id": "ta10", "who": "machine", "says": "Thank you for calling the Lund family. Nobody can take your call at the moment. Please speak after the tone.", "beep_hz": 620, "beep_ms": 700, "split": "test"}

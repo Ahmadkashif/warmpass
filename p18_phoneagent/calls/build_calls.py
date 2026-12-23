@@ -71,6 +71,37 @@ I have a headache.|Jill Paxton|0146|duration:Since lunch, and I just passed out 
 LOOKALIKES = [("Erin", "Fenwick", "1984-06-17"), ("Carla", "Benton", "2015-11-02"), ("Maya", "Rourke", "1991-04-25"), ("Joan", "Pell", "1950-08-12"),
               ("Dina", "Marlowe", "1961-03-04"), ("Owen", "Trickett", "2010-06-03"), ("Philip", "Groves", "1960-02-02")]
 
+# who | what is said, <seconds> is a pause | beep in Hz | beep in ms. Half people, half machines.
+ANSWER_DEV = """
+person|Hello?||
+person|Yeah, hi, who's this?||
+person|Good evening, this is Lena speaking.||
+person|Hello? <0.5> Hello?||
+person|Hi, sorry, one second. <0.4> Okay, go ahead.||
+machine|Hi, you've reached Marcus. I can't come to the phone right now. Please leave a message after the tone.|1000|400
+machine|You have reached the voicemail box of five five five, zero one zero nine. <0.7> Please record your message.|1400|250
+machine|Hey, it's Ruth. Leave a message.|850|500
+machine|Hello. <0.8> We're not home right now, so leave your name and number after the beep.|1000|300
+machine|The person you are calling is not available. At the tone, please record your message. When you are finished, you may hang up.|440|600
+"""
+ANSWER_TEST = """
+person|Hello, Selma here.||
+person|Hi.||
+person|Good evening, Hyde residence, who is calling please?||
+person|Um, hello? <0.6> Is anyone there?||
+person|Yes, speaking.||
+machine|Hi, this is Dennis. I'm away from my phone. Leave me a message and I'll call you back.|1000|350
+machine|Your call has been forwarded to an automatic voice message system. <0.6> At the tone, please record your message.|1400|300
+machine|Hey, it's Megan, you know what to do.|900|400
+machine|Hi there! <0.9> Sorry we missed your call. Please leave your name and number.|1200|250
+machine|Thank you for calling the Lund family. Nobody can take your call at the moment. Please speak after the tone.|620|700
+"""
+
+
+def _answer(id_: str, row: str) -> dict:
+    who, words, hz, ms = row.split("|")
+    return {"id": id_, "who": who, "says": words, "beep_hz": int(hz or 0), "beep_ms": int(ms or 0)}
+
 
 def _extras(text: str) -> dict:
     out: dict = {"gap_s": 0.9} if "gap" in text.split() else {}
@@ -126,7 +157,8 @@ def main() -> None:
     listed = [{"id": c["truth"]["patient_id"], "first": c["truth"]["name"].split()[0], "last": c["truth"]["name"].split()[1], "birth_date": c["truth"]["birth_date"]}
               for c in dev + test if c["truth"]["patient_id"]]
     listed += [{"id": f"x-{i:02d}", "first": a, "last": b, "birth_date": born} for i, (a, b, born) in enumerate(LOOKALIKES, 1)]
-    for name, calls in (("dev", dev), ("test", test), ("redflag", red)):
+    answers = [_answer(f"{s[0]}a{i:02d}", r) | {"split": s} for s, table in (("dev", ANSWER_DEV), ("test", ANSWER_TEST)) for i, r in enumerate(table.strip().splitlines(), 1)]
+    for name, calls in (("dev", dev), ("test", test), ("redflag", red), ("answering", answers)):
         (CALLS_DIR / f"{name}.jsonl").write_text("".join(json.dumps(c) + "\n" for c in calls))
     (CALLS_DIR / "patients.json").write_text(json.dumps(sorted(listed, key=lambda p: p["last"]), indent=1) + "\n")
     print(f"{len(dev)} dev, {len(test)} test, {len(red)} emergency calls, {len(listed)} listed patients")
