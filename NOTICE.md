@@ -7,7 +7,7 @@ The code and docs in this repo are MIT-licensed (see `LICENSE`). No model or dat
 | Model | Source | Licence |
 |---|---|---|
 | faster-whisper `base.en`, converted by Systran from OpenAI's Whisper | `Systran/faster-whisper-base.en` on Hugging Face | MIT |
-| Kokoro-82M by hexgrad, ONNX version, with its voices | `onnx-community/Kokoro-82M-v1.0-ONNX` on Hugging Face | Apache-2.0 |
+| Kokoro-82M by hexgrad, ONNX version, with its voices. Four of them (`bf_emma`, `bm_george`, `am_fenrir`, `af_sarah`) are used only for the held-out clips | `onnx-community/Kokoro-82M-v1.0-ONNX` on Hugging Face | Apache-2.0 |
 | Silero VAD, from its Python package | `snakers4/silero-vad` | MIT |
 | all-MiniLM-L6-v2, used by P10's document search | `sentence-transformers/all-MiniLM-L6-v2` on Hugging Face | Apache-2.0 |
 | Qwen2.5-0.5B-Instruct by the Qwen team, 4-bit file made in P10, only with `--model-words` | `Qwen/Qwen2.5-0.5B-Instruct` on Hugging Face | Apache-2.0 |
@@ -16,9 +16,9 @@ The code and docs in this repo are MIT-licensed (see `LICENSE`). No model or dat
 
 `espeakng-loader` carries the espeak-ng library, which is GPL-3.0. It is an installed dependency that turns text into phonemes. No espeak-ng code or data is in this repo.
 
-**Audio in this repo and in the deck**
+**Audio made by the build**
 
-`p18_phoneagent/outputs/demo_caller.wav`, `demo_nurse.wav` and the deck's sound files are synthetic speech made with Kokoro voices. No real person was recorded.
+No audio is committed. The demo writes `p18_phoneagent/outputs/demo_caller.wav` and `demo_nurse.wav` each time it runs; git ignores them. They and the deck's sound files are synthetic speech made with Kokoro voices. No real person was recorded.
 
 **Names**
 

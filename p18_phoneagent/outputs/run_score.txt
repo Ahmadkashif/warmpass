@@ -1,0 +1,38 @@
+                         calls   questions to ask again   calls with none  wrong patient
+all calls                   30                 2 of 240                28              0
+patient on the list         15                 0 of 120                15              0
+not on the list             15                 2 of 120                13              0
+says yes to a mistake        3                  1 of 24                 2              0
+
+share to ask again: 0.8% (95% interval 0.2% to 3.0%)
+task done with nothing asked again: 28 of 30
+callers who really said yes to a mistake: 1
+  t22  symptom    wrong
+  t26  duration   wrong
+
+Transfer, 27 calls. The nurse is scripted to pick up after 3 s and press 1 after 0.7 s
+  last answer to nurse on the line    p50  18254 ms   p95  18943 ms   n 27
+  last answer to ringing              p50   4861 ms   p95   4898 ms   n 27
+  ringing to picked up                p50   3001 ms   p95   3002 ms   n 27
+  picked up to brief began            p50      3 ms   p95      5 ms   n 27
+  brief began to brief ended          p50   9536 ms   p95  10216 ms   n 27
+  brief ended to accepted             p50    852 ms   p95    853 ms   n 27
+  accepted to connected               p50      1 ms   p95      2 ms   n 27
+
+Last word to first sound, from the carrier's side
+  first sound                         p50    905 ms   p95    945 ms   n 384
+  longest pause inside a read-back    p50    645 ms   p95   1299 ms   n 106
+  speech to text                      p50    320 ms   p95    479 ms   n 384
+
+call length: p50 111 s, longest 146 s
+details typed on the keypad: 7 of 60
+load average at the start of a call: 6 to 10. 8 logical CPUs that share physical cores with other work
+
+Marked calls. Each is a first try, and counts
+  t27: end overlapped a stray 890 MB download, load 7.3, asked again 0
+  t28: overlapped a stray 890 MB download, load 8.8, asked again 0
+  t29: overlapped a stray 890 MB download, load 7.1, asked again 0
+  all calls                 first sound p50 905 ms   transfer p50 18254 ms
+  without the marked calls  first sound p50 905 ms   transfer p50 18294 ms
+
+False alarms: 0 of 30 calls with no emergency got the 911 line

@@ -1,0 +1,48 @@
+{"trial": 0, "said": "One moment please.", "voice": "bf_emma", "real": true, "quiet_ms": 139, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 1, "said": "One moment please.", "voice": "am_fenrir", "real": true, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 2, "said": "That's not what I said.", "voice": "bf_emma", "real": true, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 3, "said": "Good.", "voice": "bm_george", "real": false, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 4, "said": "That's not what I said.", "voice": "bm_george", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 5, "said": "Mm.", "voice": "bf_emma", "real": false, "quiet_ms": 78, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 6, "said": "Good.", "voice": "af_sarah", "real": false, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 7, "said": "Wait, wait.", "voice": "af_sarah", "real": true, "quiet_ms": 58, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 8, "said": "Good.", "voice": "am_fenrir", "real": false, "quiet_ms": 78, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 9, "said": "Can you repeat that?", "voice": "bm_george", "real": true, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 10, "said": "Right, right.", "voice": "am_fenrir", "real": false, "quiet_ms": 58, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 11, "said": "Wait, wait.", "voice": "bm_george", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 12, "said": "Uh-huh, yeah.", "voice": "bf_emma", "real": false, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 13, "said": "Excuse me.", "voice": "am_fenrir", "real": true, "quiet_ms": 100, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 14, "said": "Alright.", "voice": "bf_emma", "real": false, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 15, "said": "Alright.", "voice": "af_sarah", "real": false, "quiet_ms": 78, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 16, "said": "No, it's the left knee.", "voice": "af_sarah", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 17, "said": "Mm.", "voice": "af_sarah", "real": false, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 18, "said": "No, it's the left knee.", "voice": "bm_george", "real": true, "quiet_ms": 101, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 19, "said": "Oh, okay.", "voice": "bf_emma", "real": false, "quiet_ms": 59, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 20, "said": "Mm.", "voice": "bm_george", "real": false, "quiet_ms": 39, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 21, "said": "Excuse me.", "voice": "bf_emma", "real": true, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 22, "said": "One moment please.", "voice": "af_sarah", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 23, "said": "Excuse me.", "voice": "af_sarah", "real": true, "quiet_ms": 78, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 24, "said": "Wait, wait.", "voice": "bf_emma", "real": true, "quiet_ms": 78, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 25, "said": "Right, right.", "voice": "af_sarah", "real": false, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 26, "said": "Can you repeat that?", "voice": "bf_emma", "real": true, "quiet_ms": 118, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 27, "said": "Uh-huh, yeah.", "voice": "am_fenrir", "real": false, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 28, "said": "Uh-huh, yeah.", "voice": "af_sarah", "real": false, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 29, "said": "Excuse me.", "voice": "bm_george", "real": true, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 30, "said": "Oh, okay.", "voice": "bm_george", "real": false, "quiet_ms": 95, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 31, "said": "Oh, okay.", "voice": "af_sarah", "real": false, "quiet_ms": 319, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 32, "said": "No, it's the left knee.", "voice": "bf_emma", "real": true, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 33, "said": "That's not what I said.", "voice": "am_fenrir", "real": true, "quiet_ms": 82, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 34, "said": "Can you repeat that?", "voice": "am_fenrir", "real": true, "quiet_ms": 98, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 35, "said": "Good.", "voice": "bf_emma", "real": false, "quiet_ms": 77, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 36, "said": "Alright.", "voice": "bm_george", "real": false, "quiet_ms": 39, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 37, "said": "Alright.", "voice": "am_fenrir", "real": false, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 38, "said": "Right, right.", "voice": "bf_emma", "real": false, "quiet_ms": 73, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 39, "said": "Wait, wait.", "voice": "am_fenrir", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 40, "said": "Oh, okay.", "voice": "am_fenrir", "real": false, "quiet_ms": 80, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 41, "said": "Mm.", "voice": "am_fenrir", "real": false, "quiet_ms": 59, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 42, "said": "No, it's the left knee.", "voice": "am_fenrir", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 43, "said": "Can you repeat that?", "voice": "af_sarah", "real": true, "quiet_ms": 100, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 44, "said": "Right, right.", "voice": "bm_george", "real": false, "quiet_ms": 99, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 45, "said": "One moment please.", "voice": "bm_george", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 46, "said": "Uh-huh, yeah.", "voice": "bm_george", "real": false, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}
+{"trial": 47, "said": "That's not what I said.", "voice": "af_sarah", "real": true, "quiet_ms": 79, "stopped": true, "kept_going": false, "read_as": null, "gap_ms": null}

@@ -76,7 +76,7 @@ def run(config: Config, show, call_id: str = DEMO_CALL, sound: bool = True) -> d
     if live.nurse.leg:
         record(nurse_side, trimmed(live.nurse.leg.stereo()))
     print(f"\nquestions the nurse must ask again: {len(row['asked_again'])}. The call took {time.monotonic() - begin:.0f} s. {SHARED_CORES}")
-    print(f"left ear the person, right ear what they heard:\n  {caller_side}\n  {nurse_side}")
+    print(f"left ear the person, right ear what they heard, in p18_phoneagent/outputs:\n  {caller_side.name}\n  {nurse_side.name}")
     if sound:
         play(caller_side)
         play(nurse_side)

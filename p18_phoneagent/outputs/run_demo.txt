@@ -1,0 +1,53 @@
+Getting the voices and models ready...
+  21.5 s  caller  Yes, hi. I twisted my ankle and it swollen.
+          agent   How long has this been going on?
+  25.7 s  caller  Since this morning.
+          agent   Is there any trouble breathing?
+  29.0 s  caller  No.
+          agent   Is there any chest pain?
+  33.0 s  caller  No.
+          agent   Is there any bleeding that won't stop?
+  37.8 s  caller  No. Nothing like that.
+          agent   I have: I twisted the ankle and it swollen, since this morning. Is that right?  [interrupted]
+  44.8 s  caller  Wait, sorry. It's been four hours.
+          agent   I have: I twisted the ankle and it swollen, for 4 hours. Is that right?
+  49.3 s  caller  Yes, that's right.
+          agent   What is the patient's date of birth?
+  57.4 s  caller  May 13, 1950.
+          agent   I have: May 13, 1950. Is that right?
+  63.6 s  caller  Yes, that's right.
+          agent   What is the patient's first and last name? Please spell the last name.
+  76.3 s  caller  Lena Bostwick, B-O-S-T-W-I-C-K.
+          agent   Let me check the name. Lena, L, E, N, A. Bostwick, B, O, S, T, W, I, C, K. Is that right?
+  81.6 s  caller  Yes, that's right.
+          agent   Is the number you're calling from the best one to call back?
+  87.5 s  caller  Yes.
+          agent   Thank you. I'm connecting you to the nurse now. Please stay on the line.
+ 101.3 s  nurse   connected. Brief: Lena Bostwick. I twisted the ankle and it swollen, for 4 hours. No trouble breathing, no chest pain, no heavy bleeding. Press 1 to take the call.
+
+What the nurse sees
+  symptom     I twisted the ankle and it swollen          confirmed      nothing to ask
+  duration    4 hours                                     confirmed      nothing to ask
+  breathing   no                                          confirmed      nothing to ask
+  chest pain  no                                          confirmed      nothing to ask
+  bleeding    no                                          confirmed      nothing to ask
+  birth date  1950-05-13                                  confirmed      nothing to ask
+  name        Lena Bostwick                               confirmed      nothing to ask
+  callback    555-0135                                    confirmed      nothing to ask
+
+What the nurse hears
+  Lena Bostwick. I twisted the ankle and it swollen, for 4 hours. No trouble breathing, no chest pain, no heavy bleeding. Press 1 to take the call.
+
+The transfer
+  last answer to ringing               4.9 s
+  ringing to picked up                 3.0 s
+  picked up to brief began             0.0 s
+  brief began to brief ended           9.9 s
+  brief ended to accepted              0.9 s
+  accepted to connected                0.0 s
+  last answer to nurse on the line    18.7 s
+
+questions the nurse must ask again: 0. The call took 107 s. 8 logical CPUs that share physical cores with other work
+left ear the person, right ear what they heard, in p18_phoneagent/outputs:
+  demo_caller.wav
+  demo_nurse.wav

@@ -17,3 +17,7 @@ checkpoints/
 runs/
 wandb/
 mlruns/
+# Audio the demo writes; never committed
+*.wav
+*.mp3
+*.flac

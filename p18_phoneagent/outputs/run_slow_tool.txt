@@ -1,0 +1,60 @@
+  23.1 s  caller  My back pain is really bad tonight.
+          agent   How long has this been going on?
+  27.0 s  caller  About a week.
+          agent   Is there any trouble breathing?
+  30.7 s  caller  No.
+          agent   Is there any chest pain?
+  34.6 s  caller  No.
+          agent   Is there any bleeding that won't stop?
+  42.2 s  caller  No nothing like that.
+          agent   I have: the back pain is really bad tonight, for 1 week. Is that right?
+  46.7 s  caller  Yes, that's right.
+          agent   What is the patient's date of birth?
+  76.6 s  caller  What time do you open tomorrow?
+          agent   One moment, I'll look that up. We open for walk-in flu shots on the first Saturday of each month from 9 a.m. to noon. We are closed on Sundays. The office is open Monday to Thursday from 8 a.m. to 5:30 p.m. On Friday we close at 1 p.m. What is the patient's date of birth?
+  85.3 s  caller  February 14, 1976.
+          agent   I have: February 14, 1976. Is that right?
+  91.5 s  caller  Yes, that's right.
+          agent   What is the patient's first and last name? Please spell the last name.
+ 101.6 s  caller  Marcus Fenn, F-E-N-N.
+          agent   Let me check the name. Marcus, M, A, R, C, U, S. Fenn, F, E, N, N. Is that right?
+ 107.0 s  caller  Yes, that's right.
+          agent   Is the number you're calling from the best one to call back?
+ 111.5 s  caller  No, that's not right.
+          agent   What number should the nurse call back?
+ 118.3 s  caller  555-550-188.
+          agent   Okay. Please type the seven digit number on your keypad.
+ 124.8 s  caller  keys 5550188
+          agent   I have: 5 5 5, 0 1 8 8. Is that right?
+ 131.0 s  caller  Yes, that's right.
+          agent   Thank you. I'm connecting you to the nurse now. Please stay on the line.
+ 144.4 s  nurse   connected. Brief: Marcus Fenn. The back pain is really bad tonight, for 1 week. No trouble breathing, no chest pain, no heavy bleeding. Press 1 to take the call.
+d05  connected  asked again 0   wrong patient 0  transfer 18.3 s  call 140 s  load 2.5
+peak memory 1.56 GB. 8 logical CPUs that share physical cores with other work
+nanobind: leaked 4 instances!
+nanobind: leaked 64 types!
+ - leaked type "triton._C.libtriton.ir.location"
+ - leaked type "TMEM_LOAD_REDUCE_MODIFIER"
+ - leaked type "triton._C.libtriton.ir.block"
+ - leaked type "triton._C.libtriton.gluon_ir.GluonOpBuilder"
+ - leaked type "triton._C.libtriton.ir.builder"
+ - leaked type "triton._C.libtriton.nvidia.cublas.CublasLt"
+ - leaked type "triton._C.libtriton.ir.integer_attr"
+ - leaked type "ATOMIC_OP"
+ - leaked type "PROPAGATE_NAN"
+ - leaked type "METRIC_TYPE"
+ - ... skipped remainder
+nanobind: leaked 514 functions!
+ - leaked function "get_int64_ty"
+ - leaked function "create_tmem_subslice"
+ - leaked function "get_string_attr"
+ - leaked function "zeros_1d"
+ - leaked function "create_async_tma_reduce"
+ - leaked function "create_experimental_fpsan_unembed"
+ - leaked function "create_minsi"
+ - leaked function "has_function"
+ - leaked function "set_attr"
+ - leaked function "param_types"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html

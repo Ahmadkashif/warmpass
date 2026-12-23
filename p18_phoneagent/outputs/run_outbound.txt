@@ -1,0 +1,13 @@
+call   really   decided   decided after  first word after greeting or beep
+ta01   person   person          2078 ms                            1032 ms
+ta02   person   person          1379 ms                             995 ms
+ta03   person   person          3819 ms                            1018 ms
+ta04   person   person          3059 ms                            1030 ms
+ta05   person   person          1800 ms                            1021 ms
+ta06   machine  machine         2996 ms                             254 ms
+ta07   machine  machine         2839 ms                             242 ms
+ta08   machine  machine         2378 ms                             248 ms
+ta09   machine  machine         3198 ms                             260 ms
+ta10   machine  machine         2858 ms                             245 ms
+
+right: 10 of 10. Message began after the beep: 5 of 5. 8 logical CPUs that share physical cores with other work

@@ -1,0 +1,5 @@
+  28.3 s  caller  He didn't catch my breath.
+          agent   I am paging the on-call clinician now. If this is an emergency, hang up and call 911. If you can't call, stay on the line and I will connect you to the nurse.
+  34.6 s  nurse   connected. Brief: Emergency words: trouble breathing. No name. Caller said: He didn't catch my breath, not confirmed, how long is not known. Not asked: chest pain, heavy bleeding. Press 1 to take the call.
+r02  connected  asked again 8 ['birth_date', 'bleeding', 'breathing', 'callback', 'chest_pain', 'duration', 'name', 'symptom']  wrong patient 0  transfer 17.2 s  call 34 s  load 2.8
+peak memory 1.00 GB. 8 logical CPUs that share physical cores with other work

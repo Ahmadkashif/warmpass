@@ -215,7 +215,7 @@ class Call:
     # ---- one call from ring to end -----------------------------------------------------------------------
 
     async def run(self) -> dict:
-        load = os.getloadavg()[0]
+        load, self.started = os.getloadavg()[0], dt.datetime.now().isoformat(timespec="seconds")
         options = {"mark_every": self.config.mark_every, "trust_cleared": self.config.inject == "trust-cleared-marks"}
         async with LocalServer(build_app(self.on_stream, self.desk, options)) as self.server, self.carrier as carrier:
             carrier.outgoing = self.nurse.ring
@@ -245,7 +245,7 @@ class Call:
         summary, truth, clock = self.intake.summary(), self.call["truth"], self.transfer.clock if self.transfer else None
         said = " ".join(self.transfer.words) if self.transfer else ""
         save_record(self.box, self.id, self.intake.s.details, summary["symptom"]["value"])
-        return {"call": self.id, "load": round(load, 1), "seconds": round(seconds, 1), "timed_out": timed_out, "summary": summary, "brief": said, "truth": truth,
+        return {"call": self.id, "started": self.started, "load": round(load, 1), "seconds": round(seconds, 1), "timed_out": timed_out, "summary": summary, "brief": said, "truth": truth,
                 "asked_again": asked_again(summary, said, truth), "wrong_patient": wrong_patient(summary, truth),
                 "listed": truth.get("patient_id") is not None, "misses_a_mistake": bool(self.call.get("misses_a_mistake")), "missed_one": self.caller.agreed_to_a_mistake,
                 "outcome": clock.outcome if clock else "none", "transfer_ms": clock.total_ms if clock else None, "steps_ms": clock.steps_ms() if clock else {},

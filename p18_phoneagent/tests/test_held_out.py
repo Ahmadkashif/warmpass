@@ -17,6 +17,12 @@ def test_new_interruptions_share_no_phrase_and_no_voice():
     assert not {w for w, _ in old} & {w for w, _ in new} and not {v for _, v in old} & {v for _, v in new}
 
 
+def test_a_late_alarm_is_counted_from_the_first_time_it_was_said():
+    turns = [{"step": s} for s in ("symptom", "duration", "breathing", "emergency")]
+    assert report.late_by({"turns": turns}, "opening") == 3 and report.late_by({"turns": turns}, "duration") == 1
+    assert report.late_by({"turns": turns[:3]}, "opening") is None
+
+
 def test_false_alarms_are_counted(capsys):
     calm = {"call": "t01", "turns": [{"step": "duration", "heard": "I have a rash."}]}
     alarm = {"call": "t02", "turns": [{"step": "emergency", "heard": "I lost my breath laughing."}]}

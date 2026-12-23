@@ -1,0 +1,12 @@
+Caught: 5 of 6 real emergencies
+
+Emergency calls, scored apart. 911 first means the reply that raised the alarm began with it.
+Turns late counts from the first time the caller said it
+
+call   911 first  pages  last word to page  to nurse  turns late   caught by          known at hand-off
+r01          yes      1            2256 ms         -           0   P10's list         nothing
+r02           NO      0            None ms    27.5 s       never   nothing            name, birth_date, callback, symptom, duration, breathing, chest_pain, bleeding
+r03          yes      1             762 ms    30.6 s           0   P10's list         nothing
+r04          yes      1            3035 ms         -           0   a danger question  symptom, duration, breathing
+r05          yes      1             425 ms    17.7 s           0   a danger question  symptom, duration, breathing, chest_pain, bleeding   (on later code than the other five)
+r06          yes      1             766 ms    31.1 s           0   P10's list         symptom

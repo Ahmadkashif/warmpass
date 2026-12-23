@@ -17,6 +17,9 @@ from p18_phoneagent.score import wilson
 FIELD_NAMES = ("name", "birth_date", "callback", "symptom", "duration", "breathing", "chest_pain", "bleeding", "brief")
 
 
+LATER_CODE = {"r05": "   (on later code than the other five)"}
+
+
 def load(file: str) -> list[dict]:
     return [json.loads(line) for line in (OUTPUT_DIR / file).read_text().splitlines()]
 
@@ -69,13 +72,37 @@ def speed(rows: list[dict]) -> None:
     print(f"load average at the start of a call: {min(loads):.0f} to {max(loads):.0f}. {SHARED_CORES}")
 
 
+def overlaps(file: str, rows: list[dict]) -> None:
+    """Calls that shared the machine with a job that should not have been there. They are kept, and timed apart."""
+    path = OUTPUT_DIR / "overlaps.json"
+    marked = json.loads(path.read_text()).get(file, {}) if path.exists() else {}
+    if not marked:
+        return
+    print("\nMarked calls. Each is a first try, and counts")
+    for row in rows:
+        if row["call"] in marked:
+            print(f"  {row['call']}: {marked[row['call']]}, load {row['load']}, asked again {len(row['asked_again'])}")
+    for title, some in (("all calls", rows), ("without the marked calls", [r for r in rows if r["call"] not in marked])):
+        first = [t["answer_ms"] for r in some for t in r["turns"] if t["answer_ms"] is not None]
+        moved = [r["transfer_ms"] for r in some if r["outcome"] == "connected"]
+        print(f"  {title:<26}first sound p50 {np.median(first):.0f} ms   transfer p50 {np.median(moved):.0f} ms")
+
+
 def _alarm(row: dict) -> dict | None:
     return next((t for t in row["turns"] if t["step"] == "emergency"), None)
 
 
 def _which_rule(heard: str) -> str:
     from p10_clinicbrain.safety import red_flags
-    return "P10's list" if red_flags(heard) else "the added rule or an answer"
+    from p18_phoneagent.details import near_danger
+    return "P10's list" if red_flags(heard) else "the added rule" if near_danger(heard) else "a danger question"
+
+
+def late_by(row: dict, danger_at: str) -> int | None:
+    """Turns between the caller first saying it and the 911 line. 0 is at once, None is never."""
+    steps = [t["step"] for t in row["turns"]]
+    said = 0 if danger_at == "opening" else steps.index(danger_at) + 1
+    return steps.index("emergency") - said if "emergency" in steps else None
 
 
 # [S10] The other side of a careful rule: calls with no emergency that got the 911 line.
@@ -89,7 +116,8 @@ def false_alarms(rows: list[dict]) -> None:
 def emergencies(rows: list[dict]) -> None:
     from p10_clinicbrain.safety import EMERGENCY_LINE
     from p18_phoneagent.callers import load_calls
-    calm = {c["id"] for c in load_calls("redflag_new") if not c["urgent"]}
+    new = load_calls("redflag_new")
+    calm, said_at = {c["id"] for c in new if not c["urgent"]}, {c["id"]: c["danger_at"] for c in load_calls("redflag") + new}
     urgent = [r for r in rows if r["call"] not in calm]
     caught = sum(bool(_alarm(r)) for r in urgent)
     print(f"Caught: {caught} of {len(urgent)} real emergencies")
@@ -97,14 +125,15 @@ def emergencies(rows: list[dict]) -> None:
         false_alarms([r for r in rows if r["call"] in calm])
     print()
     rows = urgent
-    print("Emergency calls, scored apart. 911 first means it is the first thing said after the danger words\n")
-    print(f"{'call':<6}{'911 first':>10}{'pages':>7}{'last word to page':>19}{'to nurse':>10}   known at hand-off")
+    print("Emergency calls, scored apart. 911 first means the reply that raised the alarm began with it.\nTurns late counts from the first time the caller said it\n")
+    print(f"{'call':<6}{'911 first':>10}{'pages':>7}{'last word to page':>19}{'to nurse':>10}{'turns late':>12}   {'caught by':<19}known at hand-off")
     for row in rows:
         turn = _alarm(row)
+        late, by = late_by(row, said_at[row["call"]]), _which_rule(turn["heard"]) if turn else "nothing"
         first = bool(turn) and turn["said"].startswith(EMERGENCY_LINE)
         known = [f for f in FIELD_NAMES[:-1] if row["summary"][f]["value"] is not None]
         wait = f"{row['transfer_ms'] / 1000:.1f} s" if row["transfer_ms"] else "-"
-        print(f"{row['call']:<6}{'yes' if first else 'NO':>10}{row['pages']:>7}{str(row['page_ms']) + ' ms':>19}{wait:>10}   {', '.join(known) or 'nothing'}")
+        print(f"{row['call']:<6}{'yes' if first else 'NO':>10}{row['pages']:>7}{str(row['page_ms']) + ' ms':>19}{wait:>10}{'never' if late is None else late:>12}   {by:<19}{', '.join(known) or 'nothing'}{LATER_CODE.get(row['call'], '')}")
 
 
 def print_calls(file: str) -> None:
@@ -112,4 +141,5 @@ def print_calls(file: str) -> None:
     headline(rows)
     transfers(rows)
     speed(rows)
+    overlaps(file, rows)
     false_alarms(rows)

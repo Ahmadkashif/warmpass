@@ -319,3 +319,14 @@ One attempt per detail would leave many questions to ask again. Most number erro
 2. The six emergency calls are scored apart: 911 sentence first, page sent once, time to page, and what was known at hand-off.
 3. The patient list gets near-collision cases, and "wrong patient matched" is its own count beside the headline, target 0. Results are given for listed patients, unlisted patients and both.
 4. Three of the 30 test callers say yes to a wrong read-back. The three are picked by seed in the script file.
+
+## Changes after the settings were frozen (23 Dec 2026)
+
+None of these changes what the agent does.
+
+- **Start time in each saved call.** Rows from t30 on, and every later run, have `started`. Rows t01 to t29 do not.
+- **Marked calls.** Another worker's download ran from about 19:31 to 19:35 during t27, t28 and t29. The times come from the saved end of the last call, 19:35:24, and each call's length. The calls are first tries and they count. The report shows the medians with and without them.
+- **A second overlap that touched nothing.** A four-thread job ran from 19:13:05 to about 19:14:30. The window was still waiting for the cores to settle, and the first call began after 19:16:05.
+- **The emergency table says more.** It now shows how many turns late an alarm came and which rule raised it. `score.py` did not change.
+- **The slow tool took 2 s, not the planned 1.5 s.** One call, d05.
+- **`tests/test_results.py`** checks the saved runs against the targets. Five misses are strict xfails.
