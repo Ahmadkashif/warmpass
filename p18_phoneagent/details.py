@@ -10,6 +10,7 @@ parsers. P13 studies letters and digits on phone audio in depth.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from p10_clinicbrain.validate import DOES_NOT_KNOW, number_tokens, parse_dob, parse_phone, words
@@ -61,7 +62,8 @@ def does_not_know(text: str) -> bool:
 # ---- dates and numbers -------------------------------------------------------------------------
 
 def once(text: str) -> str:
-    """Whisper sometimes writes a short clip twice: "March 4, 1961. March 4, 1961."."""
+    """Whisper sometimes writes a short clip twice: "March 4, 1961. March 4, 1961.". Accents go too: "Tomás" is spelled T, O, M, A, S."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
     parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p.strip()]
     kept = [p for i, p in enumerate(parts) if p.lower() not in [q.lower() for q in parts[:i]]]
     return " ".join(kept)

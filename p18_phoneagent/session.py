@@ -99,7 +99,7 @@ class Call:
         self.box = ToolBox(searcher=models.searcher, check_grounding=False)
         self.box.open_call(self.id, call.get("time", "21:12"))
         self.book = CallbackBook(inject=config.inject)
-        self.page_at, self.bookings, self.over = None, [], asyncio.Event()
+        self.page_at, self.page_calls, self.bookings, self.over = None, 0, [], asyncio.Event()
         self.intake = Intake(call["caller_id"], patients.load() if config.patient_list else [], config.keypad,
                              config.readback and config.inject != "no-readback", config.tries, self._page, lambda text: self.box.hear(self.id, text))
         answers_after = None if config.inject == "nurse-no-answer" or call.get("nurse") == "none" else config.nurse_answers_s
@@ -112,6 +112,7 @@ class Call:
 
     def _page(self, reason: str) -> None:
         self.page_at = self.page_at or time.monotonic()
+        self.page_calls += 1
         self.box.page_from_code(self.id, reason)
 
     # [S16] The time is spoken from the tool's answer, never from what was asked for.
@@ -237,7 +238,7 @@ class Call:
                 "listed": truth.get("patient_id") is not None, "misses_a_mistake": bool(self.call.get("misses_a_mistake")), "missed_one": self.caller.agreed_to_a_mistake,
                 "outcome": clock.outcome if clock else "none", "transfer_ms": clock.total_ms if clock else None, "steps_ms": clock.steps_ms() if clock else {},
                 "bookings": self.bookings, "booked": self.book.all(), "keys": self.leg.keys, "turns": [self._turn(t) for t in self.agent.turns],
-                "page_ms": round((self.page_at - self._flag_turn_end()) * 1000) if self.page_at else None, "pages": 1 if self.box.page_for(self.id) else 0,
+                "page_ms": round((self.page_at - self._flag_turn_end()) * 1000) if self.page_at else None, "pages": self.page_calls,
                 "log": self.agent.ledger.messages(), "model_saw": self.speaker.model_saw, "search_ms": self.speaker.search_ms, "kept_going": self.agent.kept_going,
                 "lost_frames": self.agent.line.lost, "worst_stall_ms": round(self.agent.heartbeat.worst_ms), "stalls": len(self.agent.heartbeat.stalls),
                 "record": self.box.record(self.id), "config": asdict(self.config)}

@@ -10,7 +10,7 @@ from p18_phoneagent.score import asked_again, totals, wrong_patient
 @pytest.mark.parametrize("text,want", [
     ("Dana Marlow. M-A-R-L-O-W.", ("Dana", "Marlow", "Marlow")), ("It's Marcus Phan, F, D, N, N.", ("Marcus", "Phan", "Fdnn")),
     ("My name is Theo Vance, V-A-N-C-E", ("Theo", "Vance", "Vance")), ("Owen Tricket, TRICKET.", ("Owen", "Tricket", "Tricket")),
-    ("Lena Bostwick.", ("Lena", "Bostwick", None)),
+    ("Lena Bostwick.", ("Lena", "Bostwick", None)), ("Tomás Greeley, G-R-E-E-L-E-Y.", ("Tomas", "Greeley", "Greeley")),
 ])
 def test_names(text, want):
     assert d.spoken_name(text) == want

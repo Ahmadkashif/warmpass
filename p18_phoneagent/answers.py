@@ -19,8 +19,17 @@ from p18_phoneagent.intake import ONE_MOMENT, Move
 
 FILLER_AFTER_S = 0.25                   # a lookup slower than this gets "one moment" first
 ANSWER_SYSTEM = ("You answer the phone for a medical practice at night. Answer the caller's question in one short sentence, "
-                 "using only the passage. Never give medical advice.")
-MOST_ANSWER_PIECES = 1
+                 "using only the passages. Never give medical advice.")
+FIRST_SENTENCE = re.compile(r"(?<=[.!?])(?<!a\.m\.)(?<!p\.m\.)\s+|(?<=[ap]\.m\.)\s+(?=[A-Z])")   # "8 a.m. to 5" is one sentence
+
+SMALL_WORDS = set("a an the is are was be do does we you our your to of for in on at it and or if with from by that this there can will i".split())
+
+
+# [S17] The 0.5B model said "Yes, we are open on weekends". They are not. So it may only shorten, never conclude.
+def only_shortens(sentence: str, facts: str) -> bool:
+    """True when every word is in the documents and the sentence claims no yes or no."""
+    said, known = (re.findall(r"[a-z0-9:']+", s.lower()) for s in (sentence, facts))
+    return bool(said) and said[0] not in ("yes", "no", "not") and not sentence.rstrip().endswith("?") and set(said) <= set(known) | SMALL_WORDS
 
 
 class ReadyVoice:
@@ -44,6 +53,7 @@ class Speaker:
         self.first_token_at, self.turn_over = 0.0, asyncio.Event()
         self.search_ms: list[float] = []
         self.model_saw: list[list[dict]] = []
+        self.read_out = 0                                   # answers where the model's sentence was refused
 
     async def reply(self, move: Move) -> AsyncIterator[str]:
         self.first_token_at = time.monotonic()
@@ -77,18 +87,20 @@ class Speaker:
         yield await self._worded(question, passages) if passages else HANDOFF_REPLY
 
     async def _worded(self, question: str, passages: list[str]) -> str:
-        """One checked sentence. If the model strays, the document's own first sentence is read out."""
-        passage = passages[0].split(": ", 1)[-1]
-        plain = re.split(r"(?<=[.!?])\s+", passage)[0]
+        """One checked sentence. If the model strays, the documents are read out as they are."""
+        facts = [p.split(": ", 1)[-1] for p in passages]
+        plain = " ".join(facts)
         if not self.model:
             return plain
         messages = [{"role": "system", "content": ANSWER_SYSTEM}, *self.history(),
-                    {"role": "user", "content": f"Passage: {passage}\nQuestion: {question}"}]
+                    {"role": "user", "content": "Passages:\n" + "\n".join(f"- {fact}" for fact in facts) + f"\nQuestion: {question}"}]
         self.model_saw.append(messages)
         text = await asyncio.get_running_loop().run_in_executor(None, self.model, messages)
         self.first_token_at = time.monotonic()
-        sentence = re.split(r"(?<=[.!?])\s+", text.strip())[0]
-        return plain if not sentence or gives_advice(sentence) or unsupported(sentence, passage) else sentence
+        sentence = FIRST_SENTENCE.split(text.strip())[0]
+        fine = only_shortens(sentence, plain) and not gives_advice(sentence) and not unsupported(sentence, plain)
+        self.read_out += not fine
+        return sentence if fine else plain
 
 
 def load_model(threads: int = 4):

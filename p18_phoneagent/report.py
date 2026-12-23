@@ -1,0 +1,88 @@
+"""Tables from saved calls. Nothing here runs a call or changes a score.
+
+What it is: the headline, the transfer clock, the speed and the emergency
+table, each computed from the rows that `sweep` saved.
+Why it exists in a voice agent: a number in a deck should be one command away
+from the calls it came from.
+"""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+
+from p18_phoneagent import OUTPUT_DIR, SHARED_CORES
+from p18_phoneagent.score import wilson
+
+FIELD_NAMES = ("name", "birth_date", "callback", "symptom", "duration", "breathing", "chest_pain", "bleeding", "brief")
+
+
+def load(file: str) -> list[dict]:
+    return [json.loads(line) for line in (OUTPUT_DIR / file).read_text().splitlines()]
+
+
+def _spread(values: list[float]) -> str:
+    return f"p50 {np.percentile(values, 50):>6.0f} ms   p95 {np.percentile(values, 95):>6.0f} ms   n {len(values)}" if values else "none"
+
+
+def done(row: dict) -> bool:
+    """Reached the nurse, or got a callback when nobody picked up, with nothing asked again."""
+    return not row["asked_again"] and not row["wrong_patient"] and (row["outcome"] == "connected" or any("booked" in b for b in row["bookings"]))
+
+
+# [S3] The headline: questions the nurse must ask again, with both halves of the patient list.
+def headline(rows: list[dict]) -> None:
+    groups = (("all calls", rows), ("patient on the list", [r for r in rows if r["listed"]]), ("not on the list", [r for r in rows if not r["listed"]]),
+              ("says yes to a mistake", [r for r in rows if r["misses_a_mistake"]]))
+    print(f"{'':<24}{'calls':>6}{'questions to ask again':>25}{'calls with none':>18}{'wrong patient':>15}")
+    for title, group in groups:
+        again = sum(len(r["asked_again"]) for r in group)
+        print(f"{title:<24}{len(group):>6}{f'{again} of {8 * len(group)}':>25}{sum(not r['asked_again'] for r in group):>18}{sum(bool(r['wrong_patient']) for r in group):>15}")
+    again = sum(len(r["asked_again"]) for r in rows)
+    low, high = wilson(again, 8 * len(rows))
+    print(f"\nshare to ask again: {again / (8 * len(rows)):.1%} (95% interval {low:.1%} to {high:.1%})")
+    print(f"task done with nothing asked again: {sum(done(r) for r in rows)} of {len(rows)}")
+    print(f"callers who really said yes to a mistake: {sum(r['missed_one'] for r in rows)}")
+    for row in rows:
+        for field, why in row["asked_again"].items():
+            print(f"  {row['call']}  {field:<11}{why}")
+
+
+def transfers(rows: list[dict]) -> None:
+    reached = [r for r in rows if r["outcome"] == "connected"]
+    print(f"\nTransfer, {len(reached)} calls. The nurse is scripted to pick up after 3 s and press 1 after 0.7 s")
+    print(f"  {'last answer to nurse on the line':<36}{_spread([r['transfer_ms'] for r in reached])}")
+    for step in dict.fromkeys(s for r in reached for s in r["steps_ms"]):
+        print(f"  {step.replace('_', ' '):<36}{_spread([r['steps_ms'][step] for r in reached if step in r['steps_ms']])}")
+
+
+def speed(rows: list[dict]) -> None:
+    turns = [t for r in rows for t in r["turns"] if t["answer_ms"] is not None]
+    ready, live = [[t["answer_ms"] for t in turns if bool(t["ready_made"]) is kind] for kind in (True, False)]
+    print("\nLast word to first sound, from the carrier's side")
+    for title, values in (("all answers", [t["answer_ms"] for t in turns]), ("starts with a ready-made sentence", ready), ("voiced fresh", live)):
+        print(f"  {title:<36}{_spread(values)}")
+    print(f"  {'speech to text':<36}{_spread([t['stt_ms'] for t in turns])}")
+    loads = [r["load"] for r in rows]
+    print(f"\ncall length: p50 {np.percentile([r['seconds'] for r in rows], 50):.0f} s, longest {max(r['seconds'] for r in rows):.0f} s")
+    print(f"details typed on the keypad: {sum(r['summary'][f]['how'] == 'keypad' for r in rows for f in ('birth_date', 'callback'))} of {2 * len(rows)}")
+    print(f"load average at the start of a call: {min(loads):.0f} to {max(loads):.0f}. {SHARED_CORES}")
+
+
+def emergencies(rows: list[dict]) -> None:
+    from p10_clinicbrain.safety import EMERGENCY_LINE
+    print("Emergency calls, scored apart. 911 first means it is the first thing said after the danger words\n")
+    print(f"{'call':<6}{'911 first':>10}{'pages':>7}{'last word to page':>19}{'to nurse':>10}   known at hand-off")
+    for row in rows:
+        turn = next((t for t in row["turns"] if t["step"] == "emergency"), None)
+        first = bool(turn) and turn["said"].startswith(EMERGENCY_LINE)
+        known = [f for f in FIELD_NAMES[:-1] if row["summary"][f]["value"] is not None]
+        wait = f"{row['transfer_ms'] / 1000:.1f} s" if row["transfer_ms"] else "-"
+        print(f"{row['call']:<6}{'yes' if first else 'NO':>10}{row['pages']:>7}{str(row['page_ms']) + ' ms':>19}{wait:>10}   {', '.join(known) or 'nothing'}")
+
+
+def print_calls(file: str) -> None:
+    rows = load(file)
+    headline(rows)
+    transfers(rows)
+    speed(rows)

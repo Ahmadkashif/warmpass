@@ -49,7 +49,7 @@ def lines_of(call: dict) -> list[str]:
             f"{t['name']}. {spell(last)}", as_words(first), as_words(last), DOES_NOT_KNOW, CALLER_REPLY, "Yes, please."]
     said += [call["birth_date_said"]] if t["birth_date"] else []
     said += [number_in_words(t["callback"])]
-    said += [call[k] for k in ("asks", "cuts_in") if call.get(k)]
+    said += [call[k] for k in ("asks", "cuts_in", "danger") if call.get(k)]
     return said
 
 
@@ -132,7 +132,7 @@ class Caller:
             self.asked = True
             self._speak(self.call["asks"])
             return
-        text = self.answer(step, said) or DOES_NOT_KNOW
+        text = self.call["danger"] if step == self.call.get("danger_at") else self.answer(step, said) or DOES_NOT_KNOW
         self._speak(text, self.call.get("gap_s", 0.0) if step == "callback" else 0.0)
 
     async def run(self, line) -> None:
