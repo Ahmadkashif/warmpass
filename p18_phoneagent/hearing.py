@@ -17,6 +17,7 @@ HINTS = {
     "symptom": "After-hours medical line. I have a rash. My son has a fever and an earache. It started yesterday.",
     "duration": "For about two days. Since last night. Since Monday.",
     "yes_no": "Yes. No. Yes, that's right. No, that's wrong. The last name is wrong. Mm-hmm. Okay.",
+    "danger": "No. Yes. No. No, none. Yes, a little.",       # without "No." first, "No." was heard as "Now."
     "birth_date": "June 5, 1983. December 21, 1970. I don't know.",
     "name": "Nora Quill, Q-U-I-L-L. Hugo Zabel, Z-A-B-E-L.",
     "words": "Queen, Uncle, Ice, Lemon, Lemon.",

@@ -12,7 +12,7 @@ import time
 from dataclasses import dataclass, field
 from xml.sax.saxutils import quoteattr
 
-from p18_phoneagent.details import CONFIRMED, RED_FLAG_DETAILS, UNKNOWN
+from p18_phoneagent.details import CONFIRMED, MISSING, RED_FLAG_DETAILS, UNKNOWN
 from p18_phoneagent.intake import say_how_long
 from p18_phoneagent.score import SPOKEN_NO
 
@@ -33,10 +33,19 @@ def conference_twiml(room: str) -> str:
 
 
 def _danger_words(summary: dict) -> str:
-    yes = [SPOKEN_YES[n] for n in RED_FLAG_DETAILS if summary[n]["value"] == "yes"]
-    no = [SPOKEN_NO[n] for n in RED_FLAG_DETAILS if summary[n]["value"] == "no"]
-    open_ = [SPOKEN_YES[n] for n in RED_FLAG_DETAILS if summary[n]["value"] is None]
-    parts = (["Yes to " + " and ".join(yes)] if yes else []) + ([", ".join(no).capitalize()] if no else []) + (["Not asked: " + ", ".join(open_)] if open_ else [])
+    found: dict[str, list[str]] = {"yes": [], "no": [], "unclear": [], "unasked": []}
+    for name in RED_FLAG_DETAILS:
+        value, status = summary[name]["value"], summary[name]["status"]
+        found[value or ("unasked" if status == MISSING else "unclear")].append(SPOKEN_NO[name] if value == "no" else SPOKEN_YES[name])
+    parts = []
+    if found["yes"]:
+        parts.append("Yes to " + " and ".join(found["yes"]))
+    if found["no"]:
+        parts.append(", ".join(found["no"]).capitalize())
+    if found["unclear"]:
+        parts.append("No clear answer on " + ", ".join(found["unclear"]))
+    if found["unasked"]:
+        parts.append("Not asked: " + ", ".join(found["unasked"]))
     return ". ".join(parts) + "."
 
 

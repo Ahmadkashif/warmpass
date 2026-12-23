@@ -90,3 +90,11 @@ def test_only_a_plain_no_rules_out_a_danger(text, want):
 
 def test_now_is_not_no():
     assert d.yes_or_no("Now.") is None
+
+
+@pytest.mark.parametrize("text,want", [
+    ("My back pain is really bad tonight.", None), ("I've had a stomach ache since Tuesday.", "since Tuesday"), ("It started last night and it hurts", "since last night"),
+    ("I've had a rash for three days", "3 days"), ("My two year old has a fever", None),
+])
+def test_a_duration_nobody_asked_for_needs_a_clear_sign(text, want):
+    assert d.duration(text, asked=False) == want

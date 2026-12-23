@@ -50,7 +50,7 @@ ONE_MOMENT = "One moment, I'll look that up."
 READY_MADE = (SORRY, RIGHT, *QUESTIONS.values(), TRANSFER, EMERGENCY_LINE, EMERGENCY_TRANSFER, NURSE_BUSY, GOODBYE, ONE_MOMENT, ADVICE_REPLY,
               "I have:", "Let me check the name.", "Does that work?", "The next callback is at", "You're booked for", "Okay.", "Thank you.")
 MONTHS = "January February March April May June July August September October November December".split()
-LISTENS_FOR = {"check": "yes_no", "breathing": "yes_no", "chest_pain": "yes_no", "bleeding": "yes_no", "use_caller_id": "yes_no", "which_name": "yes_no",
+LISTENS_FOR = {"check": "yes_no", "breathing": "danger", "chest_pain": "danger", "bleeding": "danger", "use_caller_id": "yes_no", "which_name": "yes_no",
                "words_first": "words", "words_last": "words", "birth_date": "birth_date", "name": "name", "callback": "callback", "duration": "duration"}
 CHANGED_MIND = re.compile(r"\b(wait|sorry|actually|no,|i mean|correction)\b", re.I)
 QUESTION = re.compile(r"\b(what|when|where|do|does|are|is|can|which|how|could)\b.*\?\s*$", re.I)
@@ -276,7 +276,7 @@ class Intake:
     def _symptom(self, text: str) -> Move:
         detail, long = self.s.details["symptom"], self.s.details["duration"]
         detail.value = d.symptom(text) or (text.rstrip(".!?") if detail.tries else None)
-        long.value = d.duration(text) or long.value
+        long.value = d.duration(text, asked=False) or long.value
         return self._go_on() if detail.value else self._failed("symptom", "symptom")
 
     def _duration(self, text: str) -> Move:

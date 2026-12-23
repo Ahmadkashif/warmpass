@@ -84,15 +84,19 @@ UNITS = r"(minute|hour|day|night|week|month|year)s?"
 WEEKDAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
 WHEN = re.compile(rf"\b(this morning|this afternoon|this evening|last night|yesterday|today|tonight|lunch(?:time)?|dinner|noon|midnight|breakfast|{WEEKDAYS})\b", re.I)
 
+STARTED = re.compile(r"\b(since|started|began|from)\b[^.]{0,15}$", re.I)
 
-def duration(text: str) -> str | None:
-    """"for about three days" -> "3 days". "since Tuesday" -> "since Tuesday"."""
+
+def duration(text: str, asked: bool = True) -> str | None:
+    """"for about three days" -> "3 days". "since Tuesday" -> "since Tuesday".
+
+    Before the question was asked, "it's really bad tonight" says nothing about how long."""
     text = re.sub(r"\ba couple( of)?\b", "two", text, flags=re.I)
     tokens = " ".join(number_tokens(words(re.sub(r"\b(an?|one) (half|few)\b", " ", text, flags=re.I))))
-    if found := re.search(rf"\b(\d+|an?) (?:\w+ )?{UNITS}\b", tokens):
+    if found := re.search(rf"\b(\d+|an?) (?:\w+ )?{UNITS}\b(?! old)", tokens):
         count = 1 if found[1] in ("a", "an") else int(found[1])
         return f"{count} {found[2]}{'s' if count != 1 else ''}"
-    if found := WHEN.search(text):
+    if (found := WHEN.search(text)) and (asked or STARTED.search(text[:found.start()])):
         when = found[1].lower().replace("lunchtime", "lunch")
         return f"since {when.capitalize() if when in WEEKDAYS.split('|') else when}"
     return None
